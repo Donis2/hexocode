@@ -53,10 +53,13 @@ jobs:
       - name: Deploy Blog
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          # 禁止 git 弹出交互式账号密码提示，凭证有问题时直接报 403
+          GIT_TERMINAL_PROMPT: '0'
         run: |
           git config --global user.name "Donis2"
           git config --global user.email "2561055937@qq.com"
-          sed -i "s~https://github.com~https://${GH_TOKEN}@github.com~" _config.yml
+          # 用 x-access-token:<token> 的显式形式，避免 git 把 token 当用户名后仍索要密码
+          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
           npx hexo deploy --debug
 
       - run: echo "Deploy Successful!"
