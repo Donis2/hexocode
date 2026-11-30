@@ -13,8 +13,8 @@ top_img: '/img/default-top.webp'
 comments: true
 cover: '/img/default-top.webp'
 copyright_author: 柳溪斋主
-copyright_author_href: 'https://liuxizhai.meq.cc'
-copyright_url: 'https://liuxizhai.meq.cc/posts/1'
+copyright_author_href: 'https://donis2.github.io'
+copyright_url: 'https://donis2.github.io/posts/1'
 toc:
 toc_number:
 toc_style_simple:

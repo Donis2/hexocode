@@ -74,13 +74,13 @@ npx hexo clean && npx hexo generate
 | 文件 | 改了什么 |
 |---|---|
 | `package.json` | hexo ^8.1.2；移除 `pjax`/`install`/`hexo-theme-landscape`/`hexo-theme-solitude`/`hexo-wordcount`；新增 `hexo-generator-searchdb` |
-| `_config.yml` | `url` 改为 `https://liuxizhai.meq.cc/`；新增 `search:` 段（`path: search.json` 等） |
+| `_config.yml` | `url` 为 `https://donis2.github.io/`；新增 `search:` 段（`path: search.json` 等）；`deploy.repo` 改走 SSH |
 | `_config.butterfly.yml` | 见下节 |
 | `.github/workflows/main.yml` | Node 18 → 22，actions v3 → v4，`npm ci`，清理 `.deploy_git` |
 | `hexo-offline.config.cjs` | 移除废弃的 `globDirectory` / `swDest`（v5 已固定输出 service-worker.js） |
-| `source/CNAME` | 统一为 `liuxizhai.meq.cc` |
+| `source/CNAME` | **已删除**（不再使用自定义域名，回归 `donis2.github.io`） |
 | `source/list/bilibili/index.md` | `type:` 设为 `bangumi`（原来为空，页面是空白的） |
-| `source/_data/link.yml` / `source/about/index.md` | 失效的 `donis2.github.io` 链接改为 `liuxizhai.meq.cc` |
+| `source/_data/link.yml` / `source/about/index.md` | 站点链接统一为 `https://donis2.github.io/` |
 | `source/_posts/windows for docker安装halo.md` | 换掉已无法解析的 `picst.sunbangyan.cn` 图床；修正版权链接 |
 
 ### `_config.butterfly.yml` 关键项

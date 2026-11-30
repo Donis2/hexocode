@@ -13,7 +13,7 @@ timezone: ''
 
 # 网址
 ## 在此设置您的网站网址。例如，如果您使用 GitHub Page，请将 url 设置为“https://username.github.io/project”
-url: https://liuxizhai.meq.cc/
+url: https://donis2.github.io/
 # permalink: :year/:month/:day/:title/
 # permalink: posts/:abbrlink.html  # 这个是使用abbrlink插件的模式
 permalink: posts/:id

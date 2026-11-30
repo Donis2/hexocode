@@ -124,7 +124,7 @@ top_img: https://pic1.imgdb.cn/item/68b2255758cb8da5c8629515.webp
 <div class="wrapper">
     <div class="label"><h2>本人站点</h2></div>
     <div class="site-grid">
-        <a href="https://liuxizhai.meq.cc" target="_blank" class="site-item"
+        <a href="https://donis2.github.io" target="_blank" class="site-item"
             style="background-image: url('https://p.liiiu.cn/i/2024/04/14/661ab1495ff39.png')">
             <div class="site-overlay">
                 <span>导航站点<br>（本站主站）</span>
@@ -136,7 +136,7 @@ top_img: https://pic1.imgdb.cn/item/68b2255758cb8da5c8629515.webp
                 <span>这个关于页面的详细教程<br>（闲言碎语）</span>
             </div>
         </a>
-        <a href="https://liuxizhai.meq.cc/" target="_blank" class="site-item"
+        <a href="https://donis2.github.io/" target="_blank" class="site-item"
             style="background-image: url('https://p.liiiu.cn/i/2024/04/14/661ab19811d2c.png')">
             <div class="site-overlay">
                 <span>清羽飞扬监控墙<br>（网站状态）</span>
