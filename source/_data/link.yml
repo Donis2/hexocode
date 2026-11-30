@@ -75,8 +75,8 @@
       siteshot: https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/anzhiy.cn.jpg
     - name: 柳溪斋 - 屌丝的小窝
       hundredSuffix: ""
-      link: https://donis2.github.io/
-      avatar: "https://pic1.imgdb.cn/item/68b224de58cb8da5c86294f7.webp"
+      link: https://liuxizhai.meq.cc/
+      avatar: "/img/favicon.webp"
       descr: "柳溪斋主的另一个博客"
       siteshot: https://pic1.imgdb.cn/item/68b2254458cb8da5c862950c.webp
 
@@ -117,13 +117,13 @@
     - name: WordPress - 小羿
       hundredSuffix: ""
       link: https://xiaoyi.vc/
-      avatar: "https://pic1.imgdb.cn/item/68b2255758cb8da5c8629511.webp"
+      avatar: "/img/default-top.webp"
       descr: "一个综合的站点,有好多教程和软件推荐,还有wordpress开发教程"
     
     - name: 柳溪斋 - 屌丝的小窝
       hundredSuffix: ""
-      link: https://donis2.github.io/
-      avatar: "https://pic1.imgdb.cn/item/68b224de58cb8da5c86294f7.webp"
+      link: https://liuxizhai.meq.cc/
+      avatar: "/img/favicon.webp"
       descr: "柳溪斋主的另一个博客"
 
     - name: Carol 小屋
@@ -153,7 +153,7 @@
     - name: 技术松鼠 - 学习，让视野更宽阔！
       hundredSuffix: ""
       link: https://www.jishusongshu.com/
-      avatar: "https://pic1.imgdb.cn/item/68b2255758cb8da5c8629511.webp"
+      avatar: "/img/default-top.webp"
       descr: "技术松鼠-综合型教程博客"
 
     - name: 个人主页网 - 个人主页源码分享下载 - 免费获取各类个人网站模板
@@ -177,7 +177,7 @@
     - name: Win11 下基于 WSL2 安装 kali-linux子系统完全指南 - 爆胎了
       hundredSuffix: ""
       link: https://tiax.cn/
-      avatar: "https://pic1.imgdb.cn/item/68b2255758cb8da5c8629511.webp"
+      avatar: "/img/default-top.webp"
       descr: "很极简的一款博客"
 
     - name: 阿锦在线
@@ -189,7 +189,7 @@
     - name: Shu_HowZ
       hundredSuffix: ""
       link: https://www.cnblogs.com/zhangshuhao1116
-      avatar: "https://pic1.imgdb.cn/item/68b2255758cb8da5c8629511.webp"
+      avatar: "/img/default-top.webp"
       descr: "这尼玛是博客园写出来的？？？"
 
     - name: Lor1keet - 小站

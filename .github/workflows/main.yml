@@ -5,68 +5,51 @@ on:
     branches: [main, master]
     paths:
       - '*.json'
+      - '*.cjs'
       - '**.yml'
       - '**/source/**'
+      - '**/themes/**'
+  workflow_dispatch:
+
+# 同一分支只跑最新的构建，避免连续推送互相踩部署分支
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   blog:
     timeout-minutes: 30
     runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Shanghai
 
     steps:
-      # 检出代码
-      - uses: actions/checkout@v3
-        name: Checkout code
-
-      # 设置 Node.js 版本
-      - uses: actions/setup-node@v3
+      # 检出代码（需要递归拉取 themes/butterfly 子模块）
+      - name: Checkout code
+        uses: actions/checkout@v4
         with:
-          node-version: '18'
+          submodules: recursive
+          fetch-depth: 0
 
-      # 缓存 Node.js 依赖
-      - name: Cache node_modules
-        uses: actions/cache@v3
+      # Hexo 8 要求 Node.js >= 20.19.0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          path: node_modules
-          key: ${{ runner.os }}-node-modules-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-modules-
-          
-      # 安装依赖
+          node-version: '22'
+          cache: npm
+
       - name: Install dependencies
-        run: |
-          npm install
-          npm install hexo-butterfly-tag-plugins-plus --save
-          echo "Dependencies installed successfully."
+        run: npm ci
 
-      # 安装 Hexo-cli
-      - name: Install Hexo-cli
-        run: |
-          npm install -g hexo-cli --save
-          echo "Hexo CLI installed successfully."
-
-      # 初始化子模块
-      - name: Initialize submodules
-        run: |
-          git submodule sync
-          git submodule update --init --recursive
-          echo "Submodules initialized successfully."
-
-      # 清理部署目录
       - name: Clean deploy folder
-        run: |
-          rm -rf .deploy_git
-          echo ".deploy_git folder cleared."
+        run: rm -rf .deploy_git
 
-      # 编译博客
       - name: Build Blog
         run: |
-          hexo clean
-          hexo generate --debug
-          git config --global core.quotepath false   
-          echo "Blog build process completed."
+          npx hexo clean
+          npx hexo generate --debug
+          git config --global core.quotepath false
 
-      # 部署博客
       - name: Deploy Blog
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
@@ -74,10 +57,6 @@ jobs:
           git config --global user.name "Donis2"
           git config --global user.email "2561055937@qq.com"
           sed -i "s~https://github.com~https://${GH_TOKEN}@github.com~" _config.yml
-          hexo deploy --debug
+          npx hexo deploy --debug
 
-
-
-      
-      # 部署成功
       - run: echo "Deploy Successful!"

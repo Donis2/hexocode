@@ -13,8 +13,9 @@
 
 nav:
   # 导航栏 logo 图像
-  logo: https://pic1.imgdb.cn/item/68b224de58cb8da5c86294f6.webp
+  logo: /img/logo.webp
   display_title: true
+  display_post_title: true
   fixed: false # 是否固定导航栏
 
 
@@ -65,7 +66,8 @@ menu:
 inject:
   head:
     - <link rel="stylesheet" href="/Inject/CSS/my.css?1">
-    - <script src="https://npm.elemecdn.com/echarts@4.9.0/dist/echarts.min.js"></script> # 统计图功能
+    # echarts 已改为按需加载（见 themes/butterfly/scripts/helpers/charts.js），
+    # 只有归档/标签/分类/统计页才引入，其他页面不再白下载 256KB。
     # 自定义css
     # - <link rel="stylesheet" href="/css/style.css?1">
     # 静态文件后面加个  ?任意内容  可以在每次更新之后用户自动重新请求.
@@ -145,20 +147,20 @@ social:
 # 图像设置
 # --------------------------------------
 
-favicon: https://pic1.imgdb.cn/item/68b224de58cb8da5c86294f7.webp #/img/favicon.ico
+favicon: /img/favicon.webp #/img/favicon.ico
 
 avatar:
-  img: https://pic1.imgdb.cn/item/68b224de58cb8da5c86294f8.webp #/img/butterfly-icon.png
+  img: /img/avatar.webp #/img/butterfly-icon.png
   effect: false # 头像特效：一直转圈
 
 # 禁用所有 top_img 图像
 disable_top_img: false
 
 # 如果页面的 top_img未设置，则会显示 default_top_img
-default_top_img: https://pic1.imgdb.cn/item/68b2255758cb8da5c8629511.webp
+default_top_img: /img/default-top.webp
 
 # 索引页的 top_img
-index_img: https://pic1.imgdb.cn/item/68b2256e58cb8da5c862951c.webp
+index_img: /img/background.webp
 
 # 存档页面的 top_img
 archive_img: https://pic1.imgdb.cn/item/68b2257558cb8da5c8629520.webp
@@ -181,11 +183,11 @@ category_img: https://pic1.imgdb.cn/item/68b2251c58cb8da5c8629507.webp
 category_per_img: https://pic1.imgdb.cn/item/68b2251c58cb8da5c8629507.webp
 
 # 页脚的背景图
-footer_img: transparent # transparent透明  # https://pic1.imgdb.cn/item/68b2256e58cb8da5c862951c.webp
+footer_img: transparent # transparent透明  # /img/background.webp
 
 # 网站背景
 # 可以设置为颜色或图片 url
-background: https://pic1.imgdb.cn/item/68b2256e58cb8da5c862951c.webp
+background: /img/background.webp
 
 
 cover:
@@ -354,12 +356,15 @@ noticeOutdate:
 # 页脚设置
 # --------------------------------------
 footer:
+  nav:
   owner:
     enable: true
     since: 2024
-  custom_text: Hi, welcome to <a href="https://donis2.github.io/">柳溪斋</a>!
   # 主题和框架的版权
-  copyright: true
+  copyright:
+    enable: true
+    version: true
+  custom_text: Hi, welcome to <a href="https://donis2.github.io/">柳溪斋</a>!
 
 # --------------------------------------
 # 侧边栏设置
@@ -414,6 +419,7 @@ aside:
     # If set 0 will show all
     limit: 40
     color: false
+    custom_colors:
     # 标签顺序, random/name/length
     orderby: random
     # 排序。1、ASC 为升序;-1， desc 表示降序
@@ -499,6 +505,9 @@ rightside_item_order:
   # Default: toc,chat,comment
   show:
 
+# 右下角配置按钮的动画
+rightside_config_animation: true
+
 # --------------------------------------
 # Global Settings
 # --------------------------------------
@@ -536,6 +545,15 @@ busuanzi:
   site_uv: true
   site_pv: true
   page_pv: true
+  # 部分第三方服务使用不同的元素 ID/类名，留空则沿用 busuanzi 默认值
+  element_id:
+    site_uv:
+    site_pv:
+    page_pv:
+  element_class:
+    site_uv:
+    site_pv:
+    page_pv:
 
 # --------------------------------------
 # Math
@@ -568,7 +586,7 @@ math:
 search:
   # Choose: algolia_search / local_search / docsearch
   # 如果您不需要搜索，请将其留空
-  use: Algolia Search
+  use: local_search
   placeholder: 输入搜索内容
 
   # Algolia Search
@@ -578,12 +596,17 @@ search:
 
   # Local Search
   local_search:
-    # 在页面加载时预加载搜索数据。
+    # Preload the search data when the page loads.
     preload: false
-    # 显示每篇文章的前 n 个结果，通过设置为 -1 显示所有结果
+    # Show top n results per article, show all results by setting to -1
     top_n_per_article: 1
-    # 将 html 字符串取消转义为可读字符串。
+    # Unescape html strings to the readable one.
     unescape: false
+    # Enable pagination for search results
+    pagination:
+      enable: false
+      # Number of search results per page
+      hitsPerPage: 8
     CDN:
 
   # Docsearch
@@ -591,7 +614,8 @@ search:
   docsearch:
     appId:
     apiKey:
-    indexName:
+    # DocSearch v4/v5 索引列表：字符串、索引名数组，或 { name, searchParameters } 数组
+    indices:
     option:
 
 # --------------------------------------
@@ -747,6 +771,7 @@ artalk:
   site:
   # Use Artalk visitor count as the page view count
   visitor: false
+  vote: false
   option:
 
 # --------------------------------------
@@ -775,12 +800,22 @@ tidio:
 crisp:
   website_id:
 
+# https://console.knocket.com/
+knocket:
+  identifier:
+
 # --------------------------------------
 # 分析
 # --------------------------------------
 
 # https://tongji.baidu.com/web/welcome/login
 baidu_analytics: 
+
+# https://tagmanager.google.com/
+google_tag_manager:
+  tag_id:
+  # optional
+  domain:
 
 # https://analytics.google.com/analytics/web/
 google_analytics:
@@ -796,6 +831,7 @@ umami_analytics:
   enable: false
   # For self-hosted setups, configure the hostname of the Umami instance
   serverURL:
+  script_name: script.js
   website_id:
   option:
   UV_PV:
@@ -1025,6 +1061,10 @@ mermaid:
   theme:
     light: default
     dark: dark
+  # 在新标签页中打开图表的按钮
+  open_in_new_tab: true
+  # 开启图表缩放与拖拽
+  zoom_pan: true
 
 # Mermaid.js 绘制流程图、序列图等
 syntax_highlighter: 'highlight.js'
@@ -1121,7 +1161,9 @@ instantpage: true
 # Lazyload
 # https://github.com/verlok/vanilla-lazyload
 lazyload:
-  enable: false
+  enable: true
+  # 使用浏览器原生懒加载代替 vanilla-lazyload
+  native: true
   # 指定要使用的字段 lazyload （site 或 post）
   field: site
   placeholder:
@@ -1132,11 +1174,12 @@ lazyload:
 # ---------------
 pwa:
   enable: true
-  manifest: /img/pwa/manifest.json
+  manifest: /manifest.json
   apple_touch_icon: /img/pwa/apple-touch-icon.png
   favicon_32_32: /img/pwa/32.png
   favicon_16_16: /img/pwa/16.png
-  mask_icon: /img/pwa/safari-pinned-tab.svg
+  # mask_icon 需要 svg，本站未提供，留空避免 404
+  mask_icon:
 
 
 # Open graph meta tags
@@ -1154,7 +1197,11 @@ Open_Graph_meta:
 
 # Structured Data
 # https://developers.google.com/search/docs/guides/intro-structured-data
-structured_data: true
+structured_data:
+  enable: true
+  # Alternate name for the site, used in structured data
+  # Format: ['name1', 'name2']
+  alternate_name:
 
 # 添加供应商前缀以确保兼容性
 css_prefix: true
@@ -1172,14 +1219,16 @@ CDN:
   # 注意：开发版本只能对内部脚本使用 'local'
   # 注意：当设置第三方脚本为 'local' 时，需要安装 hexo-butterfly-extjs
   internal_provider: local
-  third_party_provider: jsdelivr
+  third_party_provider: custom
 
   # 向 url 添加版本号，true 或 false
   version: false
 
   # 自定义格式
   # For example: https://cdn.staticfile.org/${cdnjs_name}/${version}/${min_cdnjs_file}
-  custom_format:
+  # 自定义格式（本机访问 cdn.jsdelivr.net 被重置，改用 fastly 镜像节点）
+  # https://cdn.jsdelivr.net/npm/${name}@${version}/${min_file}
+  custom_format: https://fastly.jsdelivr.net/npm/${name}@${version}/${min_file}
 
   option:
     # abcjs_basic_js:
@@ -1204,6 +1253,10 @@ CDN:
     # docsearch_js:
     # egjs_infinitegrid:
     # fancybox:
+    # FontAwesome 已裁剪（仅保留本站用到的 134 个图标）并自托管，
+    # 原版 all.min.css + 3 个完整字体约 250KB，现在约 40KB。
+    # 生成脚本与说明见 .dsh-tmp/fa/（如需新增图标，重跑 subset.py + mkcss.py）。
+    fontawesome: /css/fontawesome-subset.css
     # fancybox_css:
     # fireworks:
     # fontawesome:

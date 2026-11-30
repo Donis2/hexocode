@@ -3,10 +3,15 @@ hexo的本地源码
 
 
 
+butterfly这个是donis2也就是 GitHub为：2561055937@qq.com 的
+anzhiyu那个是liuxizhaizhu的就是 3277006245@qq.com
+
+
+
+
 
 git config --global user.name donis2
 git config --global user.email 2561055937@qq.com
-
 
 git config --global user.name liuxizhaizhu
 git config --global user.email 3277006245@qq.com

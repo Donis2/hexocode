@@ -21,3 +21,5 @@ Thumbs.db
 .idea
 themes/butterfly/.git
 
+# 本地备份（主题升级前快照）
+.dsh-backup/

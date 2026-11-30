@@ -46,7 +46,9 @@ function switchPostChart () {
     }
   }
 }
-document.getElementById("mode-button").addEventListener("click", function () { setTimeout(switchPostChart, 100) })
+// 主题的明暗切换按钮 id 是 darkmode（旧代码写的 mode-button 并不存在，会抛 TypeError）
+const darkmodeBtn = document.getElementById("darkmode")
+if (darkmodeBtn) { darkmodeBtn.addEventListener("click", function () { setTimeout(switchPostChart, 100) }) }
 
 // ================================== 统计图适配明暗 =================================
 

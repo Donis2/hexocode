@@ -1,9 +1,9 @@
 // offline config passed to workbox-build.
+// 注：hexo-offline v5 起 globDirectory / swDest 已废弃，
+// 文件列表自动取自 Hexo 生成的产物，service worker 固定输出到 public/service-worker.js。
 module.exports = {
     globPatterns: ['**/*.{js,html,css,png,jpg,gif,svg,webp,eot,ttf,woff,woff2}'],
     // 静态文件合集，如果你的站点使用了例如 webp 格式的文件，请将文件类型添加进去。
-    globDirectory: 'public',
-    swDest: 'public/service-worker.js',
     maximumFileSizeToCacheInBytes: 10485760, // 缓存的最大文件大小，以字节为单位。
     skipWaiting: true,
     clientsClaim: true,

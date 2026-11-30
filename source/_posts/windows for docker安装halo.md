@@ -9,12 +9,12 @@ tags:
 categories: 教程
 keywords: 'docker,halo,windows上使用halo,本地搭建halo'
 description: windows上本地搭建halo
-top_img: 'https://picst.sunbangyan.cn/2023/10/28/ce063a2266dc8745d0c1ee0060f444bc.png'
+top_img: '/img/default-top.webp'
 comments: true
-cover: 'https://picst.sunbangyan.cn/2023/10/28/ce063a2266dc8745d0c1ee0060f444bc.png'
+cover: '/img/default-top.webp'
 copyright_author: 柳溪斋主
-copyright_author_href: 'https://donis2.github.io'
-copyright_url: 'https://donis2.github.io/posts/a7e5c6ee.html'
+copyright_author_href: 'https://liuxizhai.meq.cc'
+copyright_url: 'https://liuxizhai.meq.cc/posts/1'
 toc:
 toc_number:
 toc_style_simple:

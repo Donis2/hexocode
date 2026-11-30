@@ -13,7 +13,7 @@ timezone: ''
 
 # 网址
 ## 在此设置您的网站网址。例如，如果您使用 GitHub Page，请将 url 设置为“https://username.github.io/project”
-url: https://donis2.github.io/
+url: https://liuxizhai.meq.cc/
 # permalink: :year/:month/:day/:title/
 # permalink: posts/:abbrlink.html  # 这个是使用abbrlink插件的模式
 permalink: posts/:id
@@ -53,8 +53,8 @@ tag_plugins:
     anima: https://npm.elemecdn.com/hexo-butterfly-tag-plugins-plus@latest/lib/assets/font-awesome-animation.min.css #动画标签anima的依赖
     jquery: https://npm.elemecdn.com/jquery@latest/dist/jquery.min.js #issues标签依赖
     issues: https://npm.elemecdn.com/hexo-butterfly-tag-plugins-plus@latest/lib/assets/issues.js #issues标签依赖
-    iconfont: //at.alicdn.com/t/font_2032782_8d5kxvn09md.js #参看https://akilar.top/posts/d2ebecef/
-    carousel: https://npm.elemecdn.com/hexo-butterfly-tag-plugins-plus@latest/lib/assets/carousel-touch.js
+    # iconfont 与 carousel 已移除：全站没有任何页面使用 iconfont 图标或 carousel 标签，
+    # 但插件仍会把 554KB 的 iconfont.js 注入到每个页面，删掉配置即可停止注入。
     tag_plugins_css: https://npm.elemecdn.com/hexo-butterfly-tag-plugins-plus@latest/lib/tag_plugins.css
 
 
@@ -65,6 +65,8 @@ tag_plugins:
 aplayer:
   meting: true
   asset_inject: false
+  # MetingJS 默认使用的 api.i-meto.com 在浏览器中会被 CORS 拦截，改用可用的公共实例
+  meting_api: https://api.injahow.cn/meting/
 
 
 
@@ -117,6 +119,13 @@ prismjs:
   line_number: true
   tab_replace: ''
 
+
+# 搜索索引（hexo-generator-searchdb）
+search:
+  path: search.json
+  field: post
+  content: true
+  format: striptags
 
 # 首页设置
 # path：您的博客索引页面的根路径。（默认值 = ''）

@@ -2,7 +2,7 @@
 title: bilibili
 date: 2024-12-21 19:53
 updated:
-type:
+type: bangumi
 comments:
 description:
 keywords:
