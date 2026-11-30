@@ -79,6 +79,9 @@ npx hexo clean && npx hexo generate
 | `.github/workflows/main.yml` | Node 18 → 22，actions v3 → v4，`npm ci`，清理 `.deploy_git`；部署步骤用 `url.insteadOf` 注入 `x-access-token:${GH_TOKEN}`，并在 `hexo deploy` 前用 `sed` 把 `deploy.repo` 由 SSH 临时改成 HTTPS（CI 无 SSH 私钥） |
 | `hexo-offline.config.cjs` | 移除废弃的 `globDirectory` / `swDest`（v5 已固定输出 service-worker.js） |
 | `source/CNAME` | **已删除**（不再使用自定义域名，回归 `donis2.github.io`） |
+| `CNAME`（仓库根目录） | **已删除**：内容是 `liuxizhai.meq.cc` / `liuxizhai.voin.ink` 两行的废弃残留，Hexo 不读取根目录 CNAME |
+| `pnpm-lock.yaml` | **已删除**：陈旧未用（CI 用 `npm ci` + `package-lock.json`），双 lockfile 易混淆 |
+| `.gitmodules` | 删掉 `.deploy_git`、`themes/solitude` 两个失效声明，只保留 `themes/butterfly` |
 | `source/list/bilibili/index.md` | `type:` 设为 `bangumi`（原来为空，页面是空白的） |
 | `source/_data/link.yml` / `source/about/index.md` | 站点链接统一为 `https://donis2.github.io/` |
 | `source/_posts/windows for docker安装halo.md` | 换掉已无法解析的 `picst.sunbangyan.cn` 图床；修正版权链接 |
