@@ -76,7 +76,7 @@ npx hexo clean && npx hexo generate
 | `package.json` | hexo ^8.1.2；移除 `pjax`/`install`/`hexo-theme-landscape`/`hexo-theme-solitude`/`hexo-wordcount`；新增 `hexo-generator-searchdb` |
 | `_config.yml` | `url` 为 `https://donis2.github.io/`；新增 `search:` 段（`path: search.json` 等）；`deploy.repo` 改走 SSH |
 | `_config.butterfly.yml` | 见下节 |
-| `.github/workflows/main.yml` | Node 18 → 22，actions v3 → v4，`npm ci`，清理 `.deploy_git` |
+| `.github/workflows/main.yml` | Node 18 → 22，actions v3 → v4，`npm ci`，清理 `.deploy_git`；部署步骤用 `url.insteadOf` 注入 `x-access-token:${GH_TOKEN}`，并在 `hexo deploy` 前用 `sed` 把 `deploy.repo` 由 SSH 临时改成 HTTPS（CI 无 SSH 私钥） |
 | `hexo-offline.config.cjs` | 移除废弃的 `globDirectory` / `swDest`（v5 已固定输出 service-worker.js） |
 | `source/CNAME` | **已删除**（不再使用自定义域名，回归 `donis2.github.io`） |
 | `source/list/bilibili/index.md` | `type:` 设为 `bangumi`（原来为空，页面是空白的） |
