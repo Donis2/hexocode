@@ -16,5 +16,7 @@ Thumbs.db
 # 主题子模块自身的 git 目录
 themes/butterfly/.git
 
-# 本地备份（主题升级前快照）
+# 本地备份 / 临时缓存（工具生成，非项目内容）
 .dsh-backup/
+.npm-cache/
+.dsh-tmp/
