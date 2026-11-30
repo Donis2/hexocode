@@ -60,6 +60,9 @@ jobs:
           git config --global user.email "2561055937@qq.com"
           # 用 x-access-token:<token> 的显式形式，避免 git 把 token 当用户名后仍索要密码
           git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          # 本地 _config.yml 里 deploy.repo 是 SSH 形式（CI 无 SSH 私钥），这里临时改成 HTTPS
+          sed -i 's#repo: git@github.com:#repo: https://github.com:#' _config.yml
+          grep -n -A3 '^deploy:' _config.yml
           npx hexo deploy --debug
 
       - run: echo "Deploy Successful!"
