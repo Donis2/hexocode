@@ -171,7 +171,8 @@ theme: butterfly #solitude # landscape
 ## Docs: https://hexo.io/docs/one-command-deployment
 deploy:
   type: git
-  # repo: https://github.com/Donis2/hexocode.git # 上传到github的hexocode仓库用这个
-  # repo: git@github.com:Donis2/donis2.github.io.git   # 本地 hexo d 用这个(ssh协议)
-  repo: git@github.com:Donis2/donis2.github.io.git # 使用3277006245的git上传这个仓库到2561055937的库
+  # 部署目标：Pages 仓库（只放构建产物），源码仓库是 Donis2/hexocode
+  # 本地 hexo deploy 走 SSH（私钥 D:/Code/SSH/id_ed25519_b）
+  # CI 没有 SSH 私钥：workflow 会用 sed 把它临时改成 https://github.com/... 并用 GH_TOKEN 注入凭证
+  repo: git@github.com:Donis2/donis2.github.io.git
   branch: main
