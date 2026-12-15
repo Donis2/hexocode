@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>考研背诵卡 · 总览</title>
+<style>
+:root{
+  --paper:#f4efe4; --card:#fffdf6; --ink:#211e19; --ink2:#565046; --ink3:#8b8375;
+  --rule:#dbd2c0; --rule2:#eae3d3; --accent:#b23a2e; --accent2:#8d2b22;
+  --soft:rgba(178,58,46,.07); --gold:#a5822f;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",STSong,SimSun,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  --side:296px;
+}
+html[data-theme="dark"]{
+  --paper:#14130f; --card:#1c1a15; --ink:#eae2d2; --ink2:#b3aa99; --ink3:#7d7668;
+  --rule:#332f27; --rule2:#26231d; --accent:#e0685c; --accent2:#f08a7e;
+  --soft:rgba(224,104,92,.1); --gold:#cfa64a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--serif); font-size:16.5px; line-height:1.86;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 12% -8%, var(--soft), transparent 42%);
+  background-repeat:no-repeat;
+}
+::selection{background:var(--accent); color:#fff}
+
+.readbar{position:fixed; inset:0 0 auto 0; height:2px; background:transparent; z-index:60}
+.readbar i{display:block; height:100%; width:0; background:var(--accent); transition:width .08s linear}
+
+/* ---- 侧栏 ---- */
+.side{
+  position:fixed; inset:0 auto 0 0; width:var(--side); z-index:50;
+  background:var(--card); border-right:1px solid var(--rule);
+  display:flex; flex-direction:column; gap:14px; padding:26px 20px 18px;
+  overflow:hidden;
+}
+.side-head .kicker{font-family:var(--sans); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink3)}
+.kicker .num{color:var(--accent); font-weight:700}
+.side-title{font-size:22px; line-height:1.35; margin:8px 0 4px; font-weight:600; letter-spacing:.01em}
+.side-sub{font-family:var(--sans); font-size:12px; color:var(--ink3); letter-spacing:.04em}
+
+.ctrls{display:flex; flex-wrap:wrap; gap:6px}
+.chip{
+  font-family:var(--sans); font-size:12px; color:var(--ink2);
+  background:transparent; border:1px solid var(--rule); border-radius:2px;
+  padding:5px 9px; cursor:pointer; letter-spacing:.02em;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent)}
+.chip.on{background:var(--accent); border-color:var(--accent); color:#fff}
+
+.prog{display:flex; flex-direction:column; gap:6px}
+.prog-bar{height:3px; background:var(--rule2); overflow:hidden}
+.prog-bar i{display:block; height:100%; width:0; background:var(--accent); transition:width .3s ease}
+.prog-txt{display:flex; justify-content:space-between; align-items:center; font-family:var(--sans); font-size:11.5px; color:var(--ink3)}
+.reset{background:none; border:0; padding:0; color:var(--ink3); font-family:var(--sans); font-size:11.5px; cursor:pointer; text-decoration:underline dotted}
+.reset:hover{color:var(--accent)}
+
+.filter{
+  width:100%; font-family:var(--sans); font-size:12.5px; color:var(--ink);
+  background:transparent; border:1px solid var(--rule2); border-radius:2px;
+  padding:7px 9px; outline:none;
+}
+.filter:focus{border-color:var(--accent)}
+.filter::placeholder{color:var(--ink3)}
+
+.toc{flex:1; overflow-y:auto; margin:0 -6px; padding:0 6px; scrollbar-width:thin}
+.toc-i{
+  display:block; font-family:var(--sans); font-size:12.5px; line-height:1.5;
+  color:var(--ink2); text-decoration:none; padding:5px 8px; border-left:2px solid transparent;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.toc-i.l2{color:var(--ink); font-weight:600; margin-top:6px}
+.toc-i.l3{padding-left:20px; font-size:12px}
+.toc-i.l4{padding-left:32px; font-size:11.5px; color:var(--ink3)}
+.toc-i:hover{color:var(--accent); background:var(--soft)}
+.toc-i.cur{color:var(--accent); border-left-color:var(--accent); background:var(--soft)}
+
+.side-foot{font-family:var(--sans); font-size:11.5px; color:var(--ink3); display:flex; flex-direction:column; gap:4px; border-top:1px solid var(--rule2); padding-top:12px}
+.side-foot a{color:var(--ink2); text-decoration:none}
+.side-foot a:hover{color:var(--accent)}
+.hint{font-size:10.5px; letter-spacing:.03em}
+
+.navbtn{display:none; position:fixed; top:14px; left:14px; z-index:70; width:40px; height:40px;
+  border:1px solid var(--rule); background:var(--card); color:var(--ink); font-size:16px; border-radius:2px; cursor:pointer}
+
+/* ---- 正文 ---- */
+.wrap{margin-left:var(--side); padding:56px 40px 120px; max-width:860px}
+.hero{margin-bottom:44px}
+.hero .kicker{font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink3)}
+.hero h1{font-size:clamp(28px,4vw,40px); line-height:1.3; margin:12px 0 0; font-weight:600; letter-spacing:.005em}
+.hero-line{height:1px; background:linear-gradient(90deg,var(--accent),var(--rule) 45%,transparent); margin-top:26px}
+
+.doc{counter-reset:sec}
+.doc > p, .sec-body > p{margin:0 0 1.05em}
+
+h2,h3,h4{font-weight:600; line-height:1.45}
+.sec-head{cursor:pointer; position:relative; display:flex; align-items:flex-start; gap:10px}
+h2,h3,h4{scroll-margin-top:24px}
+.sec-head:hover .mark{opacity:1}
+h2{font-size:24px; margin:52px 0 18px; padding-top:16px; border-top:1px solid var(--rule); width:100%}
+h2::before{counter-increment:sec; content:"§ " counter(sec,decimal-leading-zero); display:block;
+  font-family:var(--sans); font-size:10.5px; letter-spacing:.2em; color:var(--accent); margin-bottom:8px}
+h3{font-size:18.5px; margin:34px 0 12px; color:var(--ink)}
+h3::before{content:"◆ "; color:var(--accent); font-size:.62em; vertical-align:.18em; margin-right:2px}
+h4{font-size:16px; margin:24px 0 8px; color:var(--ink2); font-family:var(--sans); letter-spacing:.02em}
+h4::before{content:"— "; color:var(--ink3)}
+
+.mark{
+  flex:0 0 auto; margin-left:auto; margin-top:6px; width:24px; height:24px; border-radius:50%;
+  border:1px solid var(--rule); background:transparent; color:transparent; cursor:pointer;
+  font-size:12px; line-height:1; opacity:0; transition:opacity .15s, border-color .15s, background .15s, color .15s;
+}
+.mark:hover{border-color:var(--accent)}
+.sec.done > .sec-head .mark{opacity:1; background:var(--accent); border-color:var(--accent); color:#fff}
+.sec.done > .sec-head h2{color:var(--ink2)}
+
+/* 只看标题：藏掉正文叶子节点，保留各级标题 */
+.outline .sec-body > p,
+.outline .sec-body > ul,
+.outline .sec-body > ol,
+.outline .sec-body > pre,
+.outline .sec-body > blockquote,
+.outline .sec-body > .table-wrap,
+.outline .sec-body > hr{display:none}
+
+.sec.collapsed > .sec-body{display:none}
+.sec.collapsed > .sec-head h2::after, .sec.collapsed > .sec-head h3::after{
+  content:" …"; color:var(--ink3); font-family:var(--sans); font-size:.7em}
+
+.key{font-weight:600; color:var(--ink);
+  background:linear-gradient(transparent 58%, var(--soft) 0, var(--soft) 92%, transparent 0);
+  padding:0 1px}
+.quiz .key{filter:blur(5px); cursor:pointer; opacity:.9; transition:filter .18s}
+.quiz .key.open{filter:none}
+
+code{font-family:var(--mono); font-size:.88em; background:var(--rule2); padding:.12em .34em; border-radius:2px; color:var(--accent2)}
+pre.code{
+  font-family:var(--mono); font-size:12.6px; line-height:1.62; letter-spacing:0;
+  background:var(--card); border:1px solid var(--rule2); border-left:2px solid var(--accent);
+  padding:16px 18px; margin:18px 0; overflow-x:auto; tab-size:2;
+  font-variant-ligatures:none; color:var(--ink);
+}
+pre.code code{background:none; padding:0; color:inherit; font-size:inherit; white-space:pre}
+
+blockquote{
+  margin:18px 0; padding:12px 18px; border-left:2px solid var(--accent);
+  background:var(--soft); color:var(--ink2); font-size:15.5px;
+}
+blockquote code{background:rgba(0,0,0,.05)}
+html[data-theme="dark"] blockquote code{background:rgba(255,255,255,.07)}
+
+ul,ol{margin:0 0 1.1em; padding-left:1.5em}
+li{margin:.28em 0}
+li > ul, li > ol{margin:.3em 0 .2em}
+ul li::marker{color:var(--accent)}
+ol li::marker{color:var(--ink3); font-family:var(--sans); font-size:.9em}
+
+hr{border:0; height:1px; background:var(--rule2); margin:34px 0}
+
+.table-wrap{margin:20px 0; overflow-x:auto; border:1px solid var(--rule2); background:var(--card)}
+table{border-collapse:collapse; width:100%; font-size:14.5px; font-family:var(--sans); line-height:1.7}
+th{background:var(--soft); color:var(--ink); font-weight:600; font-size:13px; letter-spacing:.03em;
+  text-align:left; padding:10px 12px; border-bottom:1px solid var(--rule); white-space:nowrap}
+td{padding:9px 12px; border-bottom:1px solid var(--rule2); vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--soft)}
+td:first-child{color:var(--ink); font-weight:500}
+td code{font-size:.9em}
+
+/* 点表头遮列：背单词用 */
+th.th-tap{cursor:pointer; user-select:none}
+th.th-tap::after{content:" ⌄"; color:var(--ink3); font-size:10px}
+th.colhide::after{content:" ⋯"}
+td.colhide{color:transparent!important; background:var(--soft); position:relative}
+td.colhide *{visibility:hidden}
+td.colhide::before{content:"•"; position:absolute; left:12px; top:9px; color:var(--ink3); visibility:visible}
+html[data-theme="dark"] td.colhide{background:var(--rule2)}
+
+.foot{margin-top:72px; padding-top:18px; border-top:1px solid var(--rule2);
+  font-family:var(--sans); font-size:12px; color:var(--ink3); display:flex; justify-content:space-between}
+.foot a{color:var(--ink2); text-decoration:none}
+.foot a:hover{color:var(--accent)}
+
+@media (max-width:940px){
+  .side{transform:translateX(-100%); transition:transform .25s ease; box-shadow:0 0 40px rgba(0,0,0,.18)}
+  .side.open{transform:none}
+  .navbtn{display:block}
+  .wrap{margin-left:0; padding:72px 20px 100px}
+  h2{font-size:21px}
+}
+@media print{
+  .side,.navbtn,.readbar,.mark,.ctrls,.filter,.prog{display:none!important}
+  .wrap{margin:0; padding:0; max-width:none}
+  body{background:#fff; color:#000; font-size:11pt}
+  pre.code{page-break-inside:avoid; font-size:9pt}
+  .table-wrap{page-break-inside:avoid}
+  .sec.collapsed > .sec-body{display:block}
+  /* 打印时无视「只看标题」与遮列，全部还原 */
+  .outline .sec-body > p, .outline .sec-body > ul, .outline .sec-body > ol,
+  .outline .sec-body > pre, .outline .sec-body > blockquote,
+  .outline .sec-body > .table-wrap, .outline .sec-body > hr{display:revert}
+  th.colhide::after{content:none}
+  td.colhide{color:inherit!important; background:none!important}
+  td.colhide *{visibility:visible}
+  td.colhide::before{content:none}
+  .quiz .key{filter:none}
+}
+
+.home{max-width:1120px; margin:0 auto; padding:72px 40px 100px}
+.lede{max-width:60ch; color:var(--ink2); font-size:16px; margin:18px 0 0}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; margin-top:38px}
+.card{
+  display:flex; flex-direction:column; gap:8px; padding:22px 22px 18px;
+  background:var(--card); border:1px solid var(--rule); border-radius:2px;
+  text-decoration:none; color:var(--ink); position:relative; overflow:hidden;
+  transition:border-color .18s, transform .18s, box-shadow .18s;
+}
+.card::after{content:""; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--accent); transform:scaleY(0); transform-origin:top; transition:transform .22s ease}
+.card:hover{border-color:var(--accent); transform:translateY(-3px); box-shadow:0 10px 28px -18px rgba(0,0,0,.45)}
+.card:hover::after{transform:scaleY(1)}
+.card-top{display:flex; align-items:baseline; justify-content:space-between; font-family:var(--sans); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink3)}
+.card-top .num{font-family:var(--serif); font-size:26px; letter-spacing:0; color:var(--accent); line-height:1}
+.card h2{font-size:20px; margin:2px 0 0; border:0; padding:0}
+.card h2::before{content:none}
+.card p{margin:0; font-size:14.5px; line-height:1.75; color:var(--ink2)}
+.card-foot{display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:14px;
+  border-top:1px solid var(--rule2); font-family:var(--sans); font-size:11.5px; color:var(--ink3); letter-spacing:.04em}
+.card .go{color:var(--accent); opacity:0; transform:translateX(-4px); transition:.2s}
+.card:hover .go{opacity:1; transform:none}
+@media (max-width:640px){ .home{padding:56px 18px 80px} .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main class="wrap home">
+  <header class="hero">
+    <div class="kicker">背诵卡 · 共 7 份</div>
+    <h1>考研背诵卡</h1>
+    <p class="lede">七份笔记，七张纸。打开任意一张，按 <b class="key">T</b> 换主题、<b class="key">Q</b> 挖空关键词、<b class="key">O</b> 只看标题自测；每节右上角的勾标记"已背"，进度存在本地。</p>
+    <div class="hero-line"></div>
+  </header>
+
+  <div class="grid">
+      <a class="card" href="01-attitude-76.html">
+        <div class="card-top"><span class="num">01</span><span class="kind">英语 · 阅读</span></div>
+        <h2>态度词 76 词表</h2>
+        <p>颉斌斌 8 分钟态度词总结。76 个历年真题态度词 + 25 词方向分类 + 8 个近义词簇，正 9 / 中 4 / 负 12。</p>
+        <div class="card-foot"><span>76 词 · 8 簇 · 4 步</span><span class="go">开始背 →</span></div>
+      </a>
+      <a class="card" href="02-tombstone.html">
+        <div class="card-top"><span class="num">02</span><span class="kind">英语 · 态度题</span></div>
+        <h2>态度题小墓碑词</h2>
+        <p>三个"安全区"先砍掉 12 个词，再用虚拟让步语气和转折定方向：太坏 → 太猛 → 太虚。</p>
+        <div class="card-foot"><span>12 墓碑词 · 虚拟语气 · 4 真题</span><span class="go">开始背 →</span></div>
+      </a>
+      <a class="card" href="03-zhengzhi.html">
+        <div class="card-top"><span class="num">03</span><span class="kind">政治 · 大题</span></div>
+        <h2>空卡政治大题一张纸</h2>
+        <p>马原 34 / 思修 37 / 新思想 35 / 史纲 36 / 当代 38，五套模板加口诀速查，按题号直接套。</p>
+        <div class="card-foot"><span>5 道大题 · 14 行口诀</span><span class="go">开始背 →</span></div>
+      </a>
+      <a class="card" href="04-math.html">
+        <div class="card-top"><span class="num">04</span><span class="kind">数学 · 选填</span></div>
+        <h2>选填技巧方法手册</h2>
+        <p>特殊值、数形结合、选项反带、条件递进。含"看见什么取什么"对照表与考场决策树。</p>
+        <div class="card-foot"><span>4 招 · 素材库 · 决策树</span><span class="go">开始背 →</span></div>
+      </a>
+      <a class="card" href="05-flow.html">
+        <div class="card-top"><span class="num">05</span><span class="kind">英语 · 阅读</span></div>
+        <h2>阅读一图流</h2>
+        <p>一张图走完定位 → 回答 → 比选项。四种状态带优先级：正确 > 待定 > 没说 > 错误。</p>
+        <div class="card-foot"><span>1 张流程图 · 4 状态 · 5 真题</span><span class="go">开始背 →</span></div>
+      </a>
+      <a class="card" href="06-onepaper.html">
+        <div class="card-top"><span class="num">06</span><span class="kind">英语 · 阅读</span></div>
+        <h2>阅读一张纸考点</h2>
+        <p>题型三件套、文章结构三问、标点五条、选项错误八类——当错题归因表用。</p>
+        <div class="card-foot"><span>6 题型 · 8 类错因 · 5 标点</span><span class="go">开始背 →</span></div>
+      </a>
+      <a class="card" href="07-marx.html">
+        <div class="card-top"><span class="num">07</span><span class="kind">政治 · 马原</span></div>
+        <h2>马哲思维导图</h2>
+        <p>唯物论两观三原理、辩证法二三五、实践与认识、唯物史观，全图梳理加一页速查表。</p>
+        <div class="card-foot"><span>三章 · 44 考点 · 一页速查</span><span class="go">开始背 →</span></div>
+      </a>
+  </div>
+
+  <footer class="foot"><span>本地生成 · 无外部依赖 · 可离线打开</span></footer>
+</main>
+<script>
+(function(){
+  var KEY='recite.theme', root=document.documentElement;
+  function g(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function s(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function set(t){ root.dataset.theme=t; s(KEY,t); }
+  set(g(KEY)|| (window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+  document.addEventListener('keydown',function(e){ if(e.key.toLowerCase()==='t') set(root.dataset.theme==='dark'?'light':'dark'); });
+})();
+</script>
+</body>
+</html>

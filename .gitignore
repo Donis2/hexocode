@@ -20,3 +20,7 @@ themes/butterfly/.git
 .dsh-backup/
 .npm-cache/
 .dsh-tmp/
+
+# 一次性导入的临时脚本与旧博文备份
+.tmp_import/
+.trash-posts-*/

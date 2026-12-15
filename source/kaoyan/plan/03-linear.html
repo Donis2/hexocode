@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>线代攻坚 · 21 天冲刺方案</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="topnav"><div class="inner">
+  <span class="brand">D-21</span>
+  <a href="index.html">首页</a>
+  <a href="01-plan.html">总计划</a>
+  <a href="02-math.html">数学</a>
+  <a href="03-linear.html" class="on">线代</a>
+  <a href="04-exec.html">执行</a>
+</div></nav>
+
+<div class="wrap">
+
+<header class="page">
+  <div class="kicker">PART 03</div>
+  <h1>线代攻坚</h1>
+  <p class="lede">12/1–12/5，5 天，15 小时。把「动不了笔」变成「第一步写什么我知道」。</p>
+  <div class="meta">
+    <span class="chip hot">5 天 · 15 小时</span>
+    <span class="chip">约 30 分 / 22%</span>
+    <span class="chip">条件 → 动作</span>
+  </div>
+</header>
+
+<h2 class="sec"><span class="num">01</span>先诊断：你到底是哪一种「不会」</h2>
+
+<p>「动不了笔」听起来是一件事，其实是三件完全不同的事。诊断错了，练法就全错。</p>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th style="width:16%">类型</th><th style="width:32%">表现</th><th style="width:22%">本质</th><th>修法 / 耗时</th></tr></thead>
+  <tbody>
+    <tr><td class="col-first"><strong>① 概念空白</strong></td><td>看到「秩」「特征值」不知道它是什么、为什么要有它</td><td>定义层面缺失</td><td>只读定义 + 3 道例题，<strong>1–2 小时/点</strong></td></tr>
+    <tr><td class="col-first"><strong>② 有概念无程序</strong></td><td>知道要干什么，但不知道从哪一步开始，写两行就卡</td><td>缺标准流程</td><td>抄 3 道例题的完整步骤，再默写，<strong>2–3 小时/板块</strong></td></tr>
+    <tr style="background:#f5e7e2"><td class="col-first"><strong>③ 有程序启动不了</strong></td><td>其实都会，题目一放面前脑子空白，看答案才「哦——」</td><td>缺「条件 → 动作」的触发</td><td><strong>只写第一步</strong>专项，<strong>1–2 小时见效最快</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box info">
+  <span class="bt">你的情况我猜是 ③ 为主、② 为辅</span>
+  <p>理由是：你说「有时发现线性代数部分经常动不了笔」——注意「有时」，而且是「动不了笔」而不是「算错」。这更像<strong>启动失败</strong>，不是完全没学过。真正的概念空白会让你连题都读不懂，而不是「动了笔但动不了」。</p>
+  <p style="margin-top:8px">所以这 5 天的主线是：<strong>建一张映射表，然后反复练「看到条件 → 立刻说出动作」。</strong></p>
+</div>
+
+<div class="box key">
+  <span class="bt">最关键的一句认知</span>
+  <p><strong>线代不是「练得不够」，是「缺一张表」。</strong></p>
+  <p style="margin-top:8px">线代是数二里最套路化的部分——题干里出现某个条件，对应的动作基本是固定的。你现在每次都在<strong>现场推导该用什么方法</strong>，这在考场上就是灾难。把这层「选择方法」的成本提前付掉，考场上只剩「执行」。</p>
+</div>
+
+<h2 class="sec"><span class="num">02</span>五大板块与分值</h2>
+
+<p>数二线代约 <strong>30 分</strong>（占 22%）：通常 2 道选择 + 1–2 道填空 + 1 道解答（12 分）。</p>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>板块</th><th>考频</th><th>难度</th><th>你的优先级</th></tr></thead>
+  <tbody>
+    <tr><td><strong>1 · 行列式与矩阵</strong></td><td>中</td><td>低</td><td>基础，必须会，但不用花太多</td></tr>
+    <tr><td><strong>2 · 向量组</strong></td><td>中</td><td>中</td><td>常与方程组捆绑考</td></tr>
+    <tr style="background:#f5e7e2"><td><strong>3 · 线性方程组</strong> ★</td><td><strong>最高频</strong></td><td>中</td><td><strong>绝对核心</strong>，必拿</td></tr>
+    <tr style="background:#f5e7e2"><td><strong>4 · 特征值与特征向量</strong> ★</td><td><strong>最高频</strong></td><td>中</td><td><strong>绝对核心</strong>，解答题常客</td></tr>
+    <tr><td><strong>5 · 二次型</strong></td><td>中</td><td>中</td><td>套路固定，学会了就是送分</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box warn">
+  <span class="bt">时间不要平均分</span>
+  <p>板块 3 和 4 是绝对核心，各给 <strong>3 小时</strong>；板块 1 和 5 各 <strong>2.5 小时</strong>；板块 2 给 <strong>2 小时</strong>。<strong>但如果你的黑名单集中在某一块，就按黑名单分配，不要按这张表。</strong></p>
+</div>
+
+<h2 class="sec"><span class="num">03</span>映射表：条件 → 动作</h2>
+
+<p>这是这 5 天最核心的产出。<strong>把它抄一遍、背下来、贴在桌前。</strong>考场上你只需要做一件事：读题干，找条件，执行动作。</p>
+
+<h3>板块 1 · 行列式与矩阵<span class="tag b">基础</span></h3>
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th style="width:46%">题目里出现…</th><th>立刻做…</th></tr></thead>
+  <tbody>
+    <tr><td>求具体矩阵的 <code>|A|</code></td><td>化上三角，对角元相乘</td></tr>
+    <tr><td>抽象矩阵求 <code>|A|</code>，给出 <code>|B|</code>、<code>|A+B|</code> 之类</td><td>用性质：<code>|AB|=|A||B|</code>、<code>|kA|=kⁿ|A|</code>、<code>|Aᵀ|=|A|</code></td></tr>
+    <tr><td>给出 <code>A²=A</code> 或 <code>A²=E</code></td><td>先因式分解（<code>A(A-E)=0</code>），再两边取行列式</td></tr>
+    <tr><td>求 <code>A⁻¹</code>，2 阶或 3 阶</td><td>伴随法：<code>A⁻¹ = A*/|A|</code></td></tr>
+    <tr><td>求 <code>A⁻¹</code>，4 阶以上</td><td>初等行变换：<code>[A | E] → [E | A⁻¹]</code></td></tr>
+    <tr><td>出现 <code>A*</code>（伴随矩阵）</td><td><strong>立刻写</strong> <code>AA* = A*A = |A|E</code></td></tr>
+    <tr><td>解矩阵方程 <code>AX=B</code></td><td>两边<strong>左乘</strong> <code>A⁻¹</code>；<code>XA=B</code> 则<strong>右乘</strong>。左右不能反</td></tr>
+    <tr><td>求矩阵的秩</td><td>化阶梯形，数<strong>非零行</strong>的个数</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="box key">
+  <span class="bt">必背（板块 1）</span>
+  <p><code>AA* = A*A = |A|E</code>　·　<code>|A*| = |A|ⁿ⁻¹</code>　·　<code>r(A*) = n (r(A)=n) / 1 (r(A)=n−1) / 0 (r(A)&lt;n−1)</code>　·　<code>r(AB) ≤ min{r(A), r(B)}</code></p>
+</div>
+
+<h3>板块 2 · 向量组<span class="tag b">常与方程组捆绑</span></h3>
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th style="width:46%">题目里出现…</th><th>立刻做…</th></tr></thead>
+  <tbody>
+    <tr><td>判断一组向量线性相关 / 无关</td><td>拼成矩阵求秩：<code>r &lt; 向量个数</code> → 相关；<code>r = 个数</code> → 无关</td></tr>
+    <tr><td>求极大线性无关组</td><td>化阶梯形，<strong>主元所在的列</strong>就是极大无关组</td></tr>
+    <tr><td><code>n</code> 个 <code>n</code> 维向量判相关</td><td>算行列式，<code>|A| = 0</code> → 相关</td></tr>
+    <tr><td>向量个数 &gt; 维数</td><td><strong>必然相关</strong>，不用算</td></tr>
+    <tr><td>求秩、判断等价</td><td>都化成同一个阶梯形比较</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>板块 3 · 线性方程组 ★<span class="tag">绝对核心</span></h3>
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th style="width:46%">题目里出现…</th><th>立刻做…</th></tr></thead>
+  <tbody>
+    <tr><td>问「是否有解」</td><td>比较 <code>r(A)</code> 与 <code>r(A|b)</code>：相等 → 有解；不等 → 无解</td></tr>
+    <tr><td>问「解是否唯一」</td><td>有解且 <code>r(A) = n</code>（未知数个数）→ 唯一；<code>r(A) &lt; n</code> → 无穷多解</td></tr>
+    <tr><td>求齐次方程组基础解系</td><td>① 化<strong>行最简形</strong> ② 找自由变量（<code>n − r</code> 个）③ 每次给一个自由变量取 1、其余取 0，回代求其余分量</td></tr>
+    <tr><td>求非齐次通解</td><td><strong>通解 = 一个特解 + 齐次通解</strong>（两部分都要写）</td></tr>
+    <tr><td>含参数 <code>λ</code> 的方程组</td><td>先算 <code>|A|</code>，<code>|A|=0</code> 解出分界点，<strong>按 λ 的取值分类讨论</strong></td></tr>
+    <tr><td>给「解空间的维数」</td><td>维数 = <code>n − r(A)</code></td></tr>
+  </tbody>
+</table>
+</div>
+<div class="box key">
+  <span class="bt">必背（板块 3）</span>
+  <p><strong>齐次方程组基础解系含 <code>n − r(A)</code> 个向量</strong>——这是线代最高频的一个数字，选择题直接考，解答题的第一步也靠它。</p>
+</div>
+
+<h3>板块 4 · 特征值与特征向量 ★<span class="tag">绝对核心</span></h3>
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th style="width:46%">题目里出现…</th><th>立刻做…</th></tr></thead>
+  <tbody>
+    <tr><td>求特征值</td><td>解 <code>|λE − A| = 0</code></td></tr>
+    <tr><td>求特征向量</td><td>把每个 <code>λ</code> 代回解 <code>(λE − A)x = 0</code>，取基础解系</td></tr>
+    <tr><td>判断能否相似对角化</td><td><code>n</code> 个互异特征值 → <strong>必可</strong>；有重根 <code>λ₀</code>（重数 <code>k</code>）→ 检查 <code>n − r(λ₀E − A) = k</code></td></tr>
+    <tr><td>求可逆矩阵 <code>P</code> 使 <code>P⁻¹AP = Λ</code></td><td><code>P</code> 的<strong>列 = 特征向量</strong>，且顺序与 <code>Λ</code> 对角元的顺序<strong>一一对应</strong></td></tr>
+    <tr><td>求 <code>Aⁿ</code></td><td><code>Aⁿ = P Λⁿ P⁻¹</code></td></tr>
+    <tr><td>给「A 与 B 相似」</td><td>立刻用：<strong>迹、行列式、特征值、秩</strong>都相同</td></tr>
+    <tr><td>实对称矩阵</td><td><strong>必可正交对角化</strong>；不同特征值的特征向量<strong>自动正交</strong>（不用验算）</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="box key">
+  <span class="bt">必背（板块 4）</span>
+  <p><code>tr(A) = Σλᵢ</code>（迹 = 特征值之和）　·　<code>|A| = Πλᵢ</code>（行列式 = 特征值之积）</p>
+  <p style="margin-top:8px">这两个式子是<strong>检查答案的免费工具</strong>：算出特征值后，加起来对不对、乘起来对不对，10 秒验完。</p>
+</div>
+
+<h3>板块 5 · 二次型<span class="tag b">套路固定</span></h3>
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th style="width:46%">题目里出现…</th><th>立刻做…</th></tr></thead>
+  <tbody>
+    <tr><td>写出二次型的矩阵</td><td>平方项系数直接放对角；<strong>交叉项系数除以 2</strong>，分别放在 <code>(i,j)</code> 和 <code>(j,i)</code></td></tr>
+    <tr><td>用正交变换化标准形</td><td>求特征值，<strong>标准形的系数 = 特征值</strong></td></tr>
+    <tr><td>用配方法化标准形</td><td>数二更常用，按 <code>x₁</code> 配方→<code>x₂</code> 配方，顺序别乱</td></tr>
+    <tr><td>判断正定</td><td><strong>顺序主子式全部 &gt; 0</strong></td></tr>
+    <tr><td>判断负定</td><td>奇数阶顺序主子式 &lt; 0，偶数阶 &gt; 0</td></tr>
+    <tr><td>判断合同</td><td>看<strong>正负惯性指数</strong>（正、负特征值的个数），<strong>不是看特征值本身</strong></td></tr>
+  </tbody>
+</table>
+</div>
+<div class="box warn">
+  <span class="bt">最容易混的一组</span>
+  <p><strong>相似</strong> → 特征值相同（可以要求特征值完全一样）<br>
+  <strong>合同</strong> → 正负惯性指数相同（只要求正负个数一样，具体数值可以不同）</p>
+  <p style="margin-top:8px">选择题最爱在这里挖坑。看到「合同」两个字，脑子里只能跳出「正负惯性指数」，不能跳「特征值」。</p>
+</div>
+
+<h2 class="sec"><span class="num">04</span>5 天安排</h2>
+
+<p>这 5 天主块 A（8:30–11:30）全部给线代，<strong>选填专项暂停</strong>，整卷二刷也暂停。</p>
+
+<div class="box info">
+  <span class="bt">每天的固定五段结构（共 3 小时）</span>
+  <div class="tbl-wrap" style="margin:10px 0 0;border:0;background:transparent">
+  <table style="min-width:0">
+    <tbody>
+      <tr><td>① 看</td><td class="num-cell">30 min</td><td>读该板块的定义 + 例题（不看视频）</td></tr>
+      <tr><td>② 抄</td><td class="num-cell">30 min</td><td>抄 3 道例题的<strong>完整步骤</strong>，一个字不省</td></tr>
+      <tr><td>③ 默</td><td class="num-cell">20 min</td><td>盖住抄的内容，<strong>默写</strong>这 3 道题的步骤</td></tr>
+      <tr><td>④ 练</td><td class="num-cell">60 min</td><td>8–10 道<strong>新</strong>真题（不要做刚看过的）</td></tr>
+      <tr><td>⑤ 归因</td><td class="num-cell">20 min</td><td>错的题写：错在<strong>哪一步</strong>，回映射表补哪一行</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="days">
+  <div class="day">
+    <div class="d">12/1<small>周一</small></div>
+    <div class="c">
+      <h4>行列式与矩阵</h4>
+      <p>重点：伴随矩阵三个公式、<code>r(A*)</code> 的三种情况、矩阵方程左右乘。这一块难度低，当天必须过。</p>
+    </div>
+  </div>
+  <div class="day">
+    <div class="d">12/2<small>周二</small></div>
+    <div class="c">
+      <h4>向量组</h4>
+      <p>重点：相关性的三种判法（求秩 / 行列式 / 个数&gt;维数）、极大无关组怎么从阶梯形里读出来。</p>
+    </div>
+  </div>
+  <div class="day">
+    <div class="d">12/3<small>周三</small></div>
+    <div class="c">
+      <h4>线性方程组 ★</h4>
+      <p>重点：<code>n−r(A)</code>、基础解系的求法（这一步必须练到不用想）、含参数分类讨论。<strong>今天最重要。</strong></p>
+    </div>
+  </div>
+  <div class="day">
+    <div class="d">12/4<small>周四</small></div>
+    <div class="c">
+      <h4>特征值与相似对角化 ★</h4>
+      <p>重点：可对角化的判定、<code>P</code> 的列与 <code>Λ</code> 的顺序对应、实对称的特殊性质。<strong>解答题常客。</strong></p>
+    </div>
+  </div>
+  <div class="day">
+    <div class="d">12/5<small>周五</small></div>
+    <div class="c">
+      <h4>二次型 + 综合检测</h4>
+      <p>上午：二次型矩阵、正交变换、正定判定。综合检测（40 分钟限时）<strong>挪到晚上 20:00–21:00</strong>。</p>
+    </div>
+  </div>
+</div>
+
+<div class="box warn">
+  <span class="bt">12/5 有冲突</span>
+  <p>12/5 原本安排了<strong>模考 #1（政治 + 英语）</strong>。线代的综合检测不要取消，但<strong>挪到晚上 20:00–21:00</strong>（占掉原「错题复盘」时段）。<strong>两件事都要做，宁可当天少刷 20 道政治选择题。</strong></p>
+</div>
+
+<h2 class="sec"><span class="num">05</span>「只写第一步」训练</h2>
+
+<p>这是针对类型 ③（启动不了）的<strong>特效药</strong>，每天 15 分钟，5 天见效。</p>
+
+<div class="box ok">
+  <span class="bt">怎么做</span>
+  <ol style="margin-bottom:0">
+    <li>拿出 <strong>20 道线代真题</strong>（错题本 + 黑名单 + 没做过的混合）</li>
+    <li><strong>不要求做完</strong>，只写第一步——第一步该干什么、写哪个式子</li>
+    <li><strong>3 分钟一道</strong>，到时间就换下一道，不管写没写完</li>
+    <li>对答案，<strong>只看第一步对不对</strong>，后面算没算不管</li>
+    <li>第一步错的，回到映射表，<strong>把对应那一行抄一遍</strong></li>
+  </ol>
+</div>
+
+<div class="box info">
+  <span class="bt">为什么有效</span>
+  <p>你的问题不是「算不下去」，是<strong>启动失败</strong>——题干读完，脑子没有跳出对应的动作，于是空白、于是跳过。这个训练把「读题 → 出动作」这个环节单独拎出来，反复练 20 次 × 5 天 = 100 次触发。<strong>练的是启动，不是计算。</strong></p>
+  <p style="margin-top:8px">而且它很便宜：一道题 3 分钟，比完整做一道题（15–20 分钟）快 5 倍，5 天能做 100 次触发，而完整做题 5 天只能做 25 道。</p>
+</div>
+
+<h3>三档标准</h3>
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>时间</th><th>20 道里第一步写对的数量</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td class="num-cell">第 1 天（12/1）</td><td class="num-cell">≤ 8 道</td><td>正常起点，不要慌</td></tr>
+    <tr><td class="num-cell">第 3 天（12/3）</td><td class="num-cell">≥ 14 道</td><td>映射表开始起作用</td></tr>
+    <tr><td class="num-cell">第 5 天（12/5）</td><td class="num-cell">≥ 17 道</td><td><strong>过关</strong>。达不到说明映射表没背熟，不是题做少了</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 class="sec"><span class="num">06</span>三个禁忌</h2>
+
+<div class="box key">
+  <span class="bt">这 5 天不要做的事</span>
+  <ul class="cross" style="margin-bottom:0">
+    <li><strong>不看视频课重学线代</strong>——一节课 1 小时，够你抄 6 道例题。你已经不是「需要听讲」的阶段了</li>
+    <li><strong>不三刷整卷</strong>——三刷是再认不是回忆，边际收益接近 0。要重做就只重做错的单题</li>
+    <li><strong>不从第一章从头看教材</strong>——你缺的是映射表，不是教材没读。从头看等于把这 15 小时扔进水里</li>
+  </ul>
+</div>
+
+<div class="pager">
+  <a href="02-math.html" class="prev"><span class="pl">上一页</span><span class="pt">数学专项</span></a>
+  <a href="04-exec.html" class="next"><span class="pl">下一页</span><span class="pt">执行与身体 →</span></a>
+</div>
+
+</div>
+</body>
+</html>

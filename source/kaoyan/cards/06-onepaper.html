@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>阅读一张纸考点 · 背诵卡</title>
+<style>
+:root{
+  --paper:#f4efe4; --card:#fffdf6; --ink:#211e19; --ink2:#565046; --ink3:#8b8375;
+  --rule:#dbd2c0; --rule2:#eae3d3; --accent:#b23a2e; --accent2:#8d2b22;
+  --soft:rgba(178,58,46,.07); --gold:#a5822f;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",STSong,SimSun,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  --side:296px;
+}
+html[data-theme="dark"]{
+  --paper:#14130f; --card:#1c1a15; --ink:#eae2d2; --ink2:#b3aa99; --ink3:#7d7668;
+  --rule:#332f27; --rule2:#26231d; --accent:#e0685c; --accent2:#f08a7e;
+  --soft:rgba(224,104,92,.1); --gold:#cfa64a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--serif); font-size:16.5px; line-height:1.86;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 12% -8%, var(--soft), transparent 42%);
+  background-repeat:no-repeat;
+}
+::selection{background:var(--accent); color:#fff}
+
+.readbar{position:fixed; inset:0 0 auto 0; height:2px; background:transparent; z-index:60}
+.readbar i{display:block; height:100%; width:0; background:var(--accent); transition:width .08s linear}
+
+/* ---- 侧栏 ---- */
+.side{
+  position:fixed; inset:0 auto 0 0; width:var(--side); z-index:50;
+  background:var(--card); border-right:1px solid var(--rule);
+  display:flex; flex-direction:column; gap:14px; padding:26px 20px 18px;
+  overflow:hidden;
+}
+.side-head .kicker{font-family:var(--sans); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink3)}
+.kicker .num{color:var(--accent); font-weight:700}
+.side-title{font-size:22px; line-height:1.35; margin:8px 0 4px; font-weight:600; letter-spacing:.01em}
+.side-sub{font-family:var(--sans); font-size:12px; color:var(--ink3); letter-spacing:.04em}
+
+.ctrls{display:flex; flex-wrap:wrap; gap:6px}
+.chip{
+  font-family:var(--sans); font-size:12px; color:var(--ink2);
+  background:transparent; border:1px solid var(--rule); border-radius:2px;
+  padding:5px 9px; cursor:pointer; letter-spacing:.02em;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent)}
+.chip.on{background:var(--accent); border-color:var(--accent); color:#fff}
+
+.prog{display:flex; flex-direction:column; gap:6px}
+.prog-bar{height:3px; background:var(--rule2); overflow:hidden}
+.prog-bar i{display:block; height:100%; width:0; background:var(--accent); transition:width .3s ease}
+.prog-txt{display:flex; justify-content:space-between; align-items:center; font-family:var(--sans); font-size:11.5px; color:var(--ink3)}
+.reset{background:none; border:0; padding:0; color:var(--ink3); font-family:var(--sans); font-size:11.5px; cursor:pointer; text-decoration:underline dotted}
+.reset:hover{color:var(--accent)}
+
+.filter{
+  width:100%; font-family:var(--sans); font-size:12.5px; color:var(--ink);
+  background:transparent; border:1px solid var(--rule2); border-radius:2px;
+  padding:7px 9px; outline:none;
+}
+.filter:focus{border-color:var(--accent)}
+.filter::placeholder{color:var(--ink3)}
+
+.toc{flex:1; overflow-y:auto; margin:0 -6px; padding:0 6px; scrollbar-width:thin}
+.toc-i{
+  display:block; font-family:var(--sans); font-size:12.5px; line-height:1.5;
+  color:var(--ink2); text-decoration:none; padding:5px 8px; border-left:2px solid transparent;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.toc-i.l2{color:var(--ink); font-weight:600; margin-top:6px}
+.toc-i.l3{padding-left:20px; font-size:12px}
+.toc-i.l4{padding-left:32px; font-size:11.5px; color:var(--ink3)}
+.toc-i:hover{color:var(--accent); background:var(--soft)}
+.toc-i.cur{color:var(--accent); border-left-color:var(--accent); background:var(--soft)}
+
+.side-foot{font-family:var(--sans); font-size:11.5px; color:var(--ink3); display:flex; flex-direction:column; gap:4px; border-top:1px solid var(--rule2); padding-top:12px}
+.side-foot a{color:var(--ink2); text-decoration:none}
+.side-foot a:hover{color:var(--accent)}
+.hint{font-size:10.5px; letter-spacing:.03em}
+
+.navbtn{display:none; position:fixed; top:14px; left:14px; z-index:70; width:40px; height:40px;
+  border:1px solid var(--rule); background:var(--card); color:var(--ink); font-size:16px; border-radius:2px; cursor:pointer}
+
+/* ---- 正文 ---- */
+.wrap{margin-left:var(--side); padding:56px 40px 120px; max-width:860px}
+.hero{margin-bottom:44px}
+.hero .kicker{font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink3)}
+.hero h1{font-size:clamp(28px,4vw,40px); line-height:1.3; margin:12px 0 0; font-weight:600; letter-spacing:.005em}
+.hero-line{height:1px; background:linear-gradient(90deg,var(--accent),var(--rule) 45%,transparent); margin-top:26px}
+
+.doc{counter-reset:sec}
+.doc > p, .sec-body > p{margin:0 0 1.05em}
+
+h2,h3,h4{font-weight:600; line-height:1.45}
+.sec-head{cursor:pointer; position:relative; display:flex; align-items:flex-start; gap:10px}
+h2,h3,h4{scroll-margin-top:24px}
+.sec-head:hover .mark{opacity:1}
+h2{font-size:24px; margin:52px 0 18px; padding-top:16px; border-top:1px solid var(--rule); width:100%}
+h2::before{counter-increment:sec; content:"§ " counter(sec,decimal-leading-zero); display:block;
+  font-family:var(--sans); font-size:10.5px; letter-spacing:.2em; color:var(--accent); margin-bottom:8px}
+h3{font-size:18.5px; margin:34px 0 12px; color:var(--ink)}
+h3::before{content:"◆ "; color:var(--accent); font-size:.62em; vertical-align:.18em; margin-right:2px}
+h4{font-size:16px; margin:24px 0 8px; color:var(--ink2); font-family:var(--sans); letter-spacing:.02em}
+h4::before{content:"— "; color:var(--ink3)}
+
+.mark{
+  flex:0 0 auto; margin-left:auto; margin-top:6px; width:24px; height:24px; border-radius:50%;
+  border:1px solid var(--rule); background:transparent; color:transparent; cursor:pointer;
+  font-size:12px; line-height:1; opacity:0; transition:opacity .15s, border-color .15s, background .15s, color .15s;
+}
+.mark:hover{border-color:var(--accent)}
+.sec.done > .sec-head .mark{opacity:1; background:var(--accent); border-color:var(--accent); color:#fff}
+.sec.done > .sec-head h2{color:var(--ink2)}
+
+/* 只看标题：藏掉正文叶子节点，保留各级标题 */
+.outline .sec-body > p,
+.outline .sec-body > ul,
+.outline .sec-body > ol,
+.outline .sec-body > pre,
+.outline .sec-body > blockquote,
+.outline .sec-body > .table-wrap,
+.outline .sec-body > hr{display:none}
+
+.sec.collapsed > .sec-body{display:none}
+.sec.collapsed > .sec-head h2::after, .sec.collapsed > .sec-head h3::after{
+  content:" …"; color:var(--ink3); font-family:var(--sans); font-size:.7em}
+
+.key{font-weight:600; color:var(--ink);
+  background:linear-gradient(transparent 58%, var(--soft) 0, var(--soft) 92%, transparent 0);
+  padding:0 1px}
+.quiz .key{filter:blur(5px); cursor:pointer; opacity:.9; transition:filter .18s}
+.quiz .key.open{filter:none}
+
+code{font-family:var(--mono); font-size:.88em; background:var(--rule2); padding:.12em .34em; border-radius:2px; color:var(--accent2)}
+pre.code{
+  font-family:var(--mono); font-size:12.6px; line-height:1.62; letter-spacing:0;
+  background:var(--card); border:1px solid var(--rule2); border-left:2px solid var(--accent);
+  padding:16px 18px; margin:18px 0; overflow-x:auto; tab-size:2;
+  font-variant-ligatures:none; color:var(--ink);
+}
+pre.code code{background:none; padding:0; color:inherit; font-size:inherit; white-space:pre}
+
+blockquote{
+  margin:18px 0; padding:12px 18px; border-left:2px solid var(--accent);
+  background:var(--soft); color:var(--ink2); font-size:15.5px;
+}
+blockquote code{background:rgba(0,0,0,.05)}
+html[data-theme="dark"] blockquote code{background:rgba(255,255,255,.07)}
+
+ul,ol{margin:0 0 1.1em; padding-left:1.5em}
+li{margin:.28em 0}
+li > ul, li > ol{margin:.3em 0 .2em}
+ul li::marker{color:var(--accent)}
+ol li::marker{color:var(--ink3); font-family:var(--sans); font-size:.9em}
+
+hr{border:0; height:1px; background:var(--rule2); margin:34px 0}
+
+.table-wrap{margin:20px 0; overflow-x:auto; border:1px solid var(--rule2); background:var(--card)}
+table{border-collapse:collapse; width:100%; font-size:14.5px; font-family:var(--sans); line-height:1.7}
+th{background:var(--soft); color:var(--ink); font-weight:600; font-size:13px; letter-spacing:.03em;
+  text-align:left; padding:10px 12px; border-bottom:1px solid var(--rule); white-space:nowrap}
+td{padding:9px 12px; border-bottom:1px solid var(--rule2); vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--soft)}
+td:first-child{color:var(--ink); font-weight:500}
+td code{font-size:.9em}
+
+/* 点表头遮列：背单词用 */
+th.th-tap{cursor:pointer; user-select:none}
+th.th-tap::after{content:" ⌄"; color:var(--ink3); font-size:10px}
+th.colhide::after{content:" ⋯"}
+td.colhide{color:transparent!important; background:var(--soft); position:relative}
+td.colhide *{visibility:hidden}
+td.colhide::before{content:"•"; position:absolute; left:12px; top:9px; color:var(--ink3); visibility:visible}
+html[data-theme="dark"] td.colhide{background:var(--rule2)}
+
+.foot{margin-top:72px; padding-top:18px; border-top:1px solid var(--rule2);
+  font-family:var(--sans); font-size:12px; color:var(--ink3); display:flex; justify-content:space-between}
+.foot a{color:var(--ink2); text-decoration:none}
+.foot a:hover{color:var(--accent)}
+
+@media (max-width:940px){
+  .side{transform:translateX(-100%); transition:transform .25s ease; box-shadow:0 0 40px rgba(0,0,0,.18)}
+  .side.open{transform:none}
+  .navbtn{display:block}
+  .wrap{margin-left:0; padding:72px 20px 100px}
+  h2{font-size:21px}
+}
+@media print{
+  .side,.navbtn,.readbar,.mark,.ctrls,.filter,.prog{display:none!important}
+  .wrap{margin:0; padding:0; max-width:none}
+  body{background:#fff; color:#000; font-size:11pt}
+  pre.code{page-break-inside:avoid; font-size:9pt}
+  .table-wrap{page-break-inside:avoid}
+  .sec.collapsed > .sec-body{display:block}
+  /* 打印时无视「只看标题」与遮列，全部还原 */
+  .outline .sec-body > p, .outline .sec-body > ul, .outline .sec-body > ol,
+  .outline .sec-body > pre, .outline .sec-body > blockquote,
+  .outline .sec-body > .table-wrap, .outline .sec-body > hr{display:revert}
+  th.colhide::after{content:none}
+  td.colhide{color:inherit!important; background:none!important}
+  td.colhide *{visibility:visible}
+  td.colhide::before{content:none}
+  .quiz .key{filter:none}
+}
+</style>
+</head>
+<body>
+<div class="readbar"><i id="readbar"></i></div>
+
+<button class="navbtn" id="navbtn" aria-label="目录">☰</button>
+
+<aside class="side" id="side">
+  <div class="side-head">
+    <div class="kicker">背诵卡 <span class="num">06</span> / 7</div>
+    <div class="side-title">阅读一张纸考点</div>
+    <div class="side-sub">6 题型 · 8 类错因 · 5 标点</div>
+  </div>
+
+  <div class="ctrls">
+    <button class="chip" data-act="theme" title="切换深浅色 (T)">◐ 夜间</button>
+    <button class="chip" data-act="quiz" title="遮住加粗关键词 (Q)">◑ 挖空</button>
+    <button class="chip" data-act="outline" title="只留标题，自测用 (O)">☰ 只看标题</button>
+  </div>
+
+  <div class="prog">
+    <div class="prog-bar"><i id="progbar"></i></div>
+    <div class="prog-txt"><span id="progtxt">已背 0 / 0</span><button class="reset" id="reset">重置</button></div>
+  </div>
+
+  <input class="filter" id="filter" type="search" placeholder="筛选小节…" autocomplete="off">
+
+  <nav class="toc" id="toc"></nav>
+
+  <div class="side-foot">
+    <a href="index.html">← 全部背诵卡</a>
+    <span class="hint">T 主题 · Q 挖空 · O 大纲</span>
+  </div>
+</aside>
+
+<main class="wrap">
+  <header class="hero">
+    <div class="kicker">英语 · 阅读 · 背诵卡 <span class="num">06</span></div>
+    <h1>考研阅读「一张纸」考点笔记</h1>
+    <div class="hero-line"></div>
+  </header>
+  <article class="doc" id="doc">
+<blockquote>视频：<b class="key">我把考研阅读所有考点放在了一张纸上！</b>（UP：厂长考研01，11分38秒，播放 7461）<br>标题页写的是「考研阅读底层逻辑！——用了四十年？！还在用？稳 70 冲 80 必看！逻辑与技巧串讲」<br>本笔记依据：<b class="key">视频字幕全文 + 思维导图逐帧放大 OCR 核对</b>（源帧仅 480×360，图上小字经 6~12 倍放大后逐条确认）</blockquote>
+<hr>
+<h2>0. 这张纸是什么 / 怎么用</h2>
+<p>一张 XMind 思维导图，把考研阅读（英一英二通用，1986 年至今那套底层逻辑）拆成<b class="key">四个一级分支</b>：</p>
+<pre class="code diagram"><code>考研阅读【一张纸】
+├── ① 题型        —— 每种题「作用 / 特征 / 做法」三件套
+├── ② 文章结构    —— 哪里是段落主旨、哪里是观点、哪里在举例子
+├── ③ 选项        —— 选项为什么错（本视频重点，讲了 8 类）
+└── ④ 标点符号    —— 破折号 / 冒号 / 引号 / 分号 / 问号</code></pre>
+<p><b class="key">这个视频只精讲了第 ③ 块「选项错误原因」</b>（0:47 起），第 ①②④ 块只在开头 47 秒里快速带过，结尾（11:24）说"下一期继续讲阅读一张纸的题型部分"。<br>所以本笔记里，<b class="key">①②④ 是骨架 + 导图原文，③ 是逐条精讲 + 真题复盘</b>。</p>
+<p><b class="key">用法建议</b>：把这张纸当"错题归因表"用——每做错一题，先在这 8 类里对号入座，比记答案有用得多。</p>
+<hr>
+<h2>1. 分支一：题型（导图骨架）</h2>
+<p>一级分支「题型」下面有 <b class="key">6 个子节点</b>，每个子节点再挂三件套：<b class="key">作用 / 特征 / 做法</b>。</p>
+<div class="table-wrap"><table><thead><tr><th>题型</th><th>作用</th><th>特征（题干标志词）</th><th>做法</th></tr></thead><tbody><tr><td><b class="key">主旨</b></td><td>概括全文</td><td>1. 开头问句照应第一句话<br>2. 根据某个自然段</td><td>1. 找段主旨<br>2. 站在作者角度想"他会怎么写这篇文章"</td></tr><tr><td><b class="key">段主</b></td><td>概括段落</td><td>根据某个自然段</td><td>找段主旨</td></tr><tr><td><b class="key">观点</b></td><td>强调论点</td><td>1. 开头问句照应第一句话<br>2. 根据某个自然段</td><td>找观点句</td></tr><tr><td><b class="key">例子</b></td><td>论证段落主旨或观点</td><td><code>by example</code> / <code>case</code> / <code>illustrate</code> / <code>mentioned</code> / <code>shown</code></td><td><b class="key">找观点</b>（不是找例子）</td></tr><tr><td><b class="key">态度</b></td><td>表明态度</td><td><code>attitude</code> / <code>feel</code></td><td>1. …<br>2. …<br>3. <b class="key">第二次提到</b>（<code>it</code> / <code>them</code> / <code>that</code>）</td></tr><tr><td><b class="key">猜词</b></td><td>（视频未展开）</td><td>（视频未展开）</td><td>（视频未展开）</td></tr></tbody></table></div>
+<blockquote>导图里还有若干「做法：」是<b class="key">空框</b>，UP 说后面讲真题时边讲边补。</blockquote>
+<p><b class="key">三件套的正确用法</b>：题干里出现哪个标志词 → 判定题型 → 直接跳到对应的「做法」，不要临场想。</p>
+<hr>
+<h2>2. 分支二：文章结构</h2>
+<p>导图上的原文只有三个问句，是读文章时随时自问的三件事：</p>
+<ul><li><b class="key">哪里是段落主旨？</b></li><li><b class="key">哪里是观点？</b></li><li><b class="key">哪里又在举例子？</b></li></ul>
+<p>对应到做题，就是视频里反复用的那套"扫读法"：</p>
+<ol><li>读一段，先抓<b class="key">段落主旨句</b>（常在第一句，或在转折后）；</li><li>主旨句后面的句子<b class="key">基本都在解释它</b>（举例、换说法、and 顺承）——"后面说的再多都一个意思，随便瞟两眼"；</li><li>段落主旨一旦出来，<b class="key">该段剩下的部分就可以不细读了</b>。</li></ol>
+<blockquote>视频里的示范（08 年英一 Text 4）：第 4 段第一句"不幸的是这些批评家被遗忘了"就是段主旨，后面"仅因是作家而出名""仅有一本书在印"全在解释"被遗忘"；第 5 段第一句"评论复兴的前景似乎遥远"就是段主旨，后面全在解释"不会复兴"。</blockquote>
+<hr>
+<h2>3. 分支三：标点符号（5 条，全在 0:28–0:46）</h2>
+<p>这五条是"不用读全文也能抓逻辑"的快捷键：</p>
+<div class="table-wrap"><table><thead><tr><th>标点</th><th>作用</th><th>怎么用</th></tr></thead><tbody><tr><td><b class="key">破折号 ——</b></td><td><b class="key">前后是一个意思</b></td><td>看不懂破折号一边，就看另一边，二者同义</td></tr><tr><td><b class="key">冒号 ：</b></td><td><b class="key">前后是一个意思</b></td><td>冒号前抽象、冒号后具体，可互相替换</td></tr><tr><td><b class="key">引号 " "</b></td><td><b class="key">作用是反讽</b></td><td>引号里的词往往是作者不认同的说法（反话）</td></tr><tr><td><b class="key">分号 ；</b></td><td><b class="key">作用是顺承</b></td><td>分号前后并列、同向，读一边即可</td></tr><tr><td><b class="key">问号 ？</b></td><td><b class="key">问号后面的回答就是整篇文章的主旨</b></td><td>首段设问 → 答案句 = 全文主旨所在</td></tr></tbody></table></div>
+<blockquote>一句话记：<b class="key">破折号冒号分号 = 同义并联（读一半），引号 = 反话，问号 = 主旨路标。</b></blockquote>
+<hr>
+<h2>4. 分支四：选项错误原因（本视频核心）</h2>
+<p>导图上共列 <b class="key">11 个节点</b>，视频详讲前 <b class="key">8 个</b>（外加口头补充的"比较级"），后 3 个是空框待补。<br>每个节点后面直接挂着<b class="key">真题坐标</b>，这是这张纸最值钱的地方——错题可以直接对号。</p>
+<pre class="code diagram"><code>选项（错误原因）
+├── 1. 范围太大太小：08年35AB / 英二13年24D
+├── 2. 无中生有：英一10年24BCD
+├── 3. 过度推断：英二11年27AD / 英一15年36BC        ← 老师原话"重点中的重点，每年必考"
+├── 4. 不同内容嫁接：英一17年22D                     ← "早期考得特别频繁"
+├── 5. 答非所问：英二10年21A / 09年39BCD             ← "特别重要"
+├── 6. 时态：英一10年21A
+├── 7. 偷换概念：08年34B
+├── 8. 太绝对：英二12年30A
+├── 9. 主动转被动：（空）
+├── 10. 正化反说：（空）
+└── 11. 同意替换：（空）</code></pre>
+<h3>4.1 范围太大太小</h3>
+<p>原文说的是<b class="key">小范围</b>，选项悄悄换成<b class="key">大范围</b>（或反过来）。</p>
+<ul><li><b class="key">08 年 35 题 AB</b>：原文说"<b class="key">美国人</b>停止长高了"，选项把"美国人"换成"<b class="key">人类</b>"（human height）——人类 ⊃ 美国人，范围太大。</li><li><b class="key">英二 13 年 24 题 D</b>：原文说"通过一些<b class="key">类似于 GI 的法案</b>"，选项说"通过<b class="key">更多法案</b>"——不是所有法案都是 GI 法案，范围太大。</li></ul>
+<blockquote>判断口诀：<b class="key">选项里出现"更概括/更宽"的名词，先回原文比对范围。</b></blockquote>
+<h3>4.2 无中生有</h3>
+<p>原文压根没说，选项自己编。</p>
+<ul><li><b class="key">英一 10 年 24 题 BCD</b>：原文只说这位评论家"被遗忘""评论不会复兴"，选项却造出"<b class="key">被批评</b>（has been criticized）""<b class="key">没有遵从业余传统</b>"——原文一个字都没有。</li></ul>
+<blockquote>视频示范了"段主旨读法"：抓到段主旨句后，后面全在解释它；只要选项超出"解释"能覆盖的内容，就是无中生有。</blockquote>
+<h3>4.3 过度推断（重点中的重点，每年必考）</h3>
+<p>原文给了一部分，选项在它基础上<b class="key">往前多想一步</b>。</p>
+<ul><li><b class="key">英二 11 年 27 题 AD</b>：原文只说"读者<b class="key">花钱多、但产品少</b>"，选项 A 说"读者<b class="key">威胁</b>支付更少"、D 说"订阅者<b class="key">抱怨</b>产品更少"——"威胁""抱怨"都是脑补。</li><li><b class="key">英一 15 年 36 题 BC</b>：原文说"政府/公司<b class="key">存在道德缺失</b>"，选项 C 说"<b class="key">没有效率</b>"、B 说"公司<b class="key">财产损失</b>"——都是多出来的那一块。</li></ul>
+<blockquote>老师原话：<b class="key">"你们做题不要脑补。"</b><br>判据：把选项拆成"原文有的 + 多出来的"，多出来的那半句原文没有 → 过度推断。</blockquote>
+<h3>4.4 不同内容嫁接（早期考得特别频繁）</h3>
+<p>把<b class="key">原文 A 句的某个词</b>和<b class="key">B 句的某个词</b>拼成一个新选项，看着每个词都眼熟，合起来是原文没有的。</p>
+<ul><li><b class="key">英一 17 年 22 题 D</b>："<b class="key">频繁的</b>意外的<b class="key">秘密检查</b>"——"秘密检查"出自这一句，"频繁的"出自另一句，两句话被焊在一起。这种选项<b class="key">最难发现</b>，因为每个词都能在原文找到。</li></ul>
+<blockquote>对策：<b class="key">别只看单词在不在原文，要看这个搭配在原文有没有整句出现。</b></blockquote>
+<h3>4.5 答非所问（特别重要）</h3>
+<p>选项内容本身没错，但<b class="key">没回答题干问的那件事</b>。只考两种：</p>
+<p><b class="key">(1) 例子题</b>——问"作者举这个例子想说明什么"，你选了"例子本身"。</p>
+<ul><li>视频举的"女生很美"：论点=女生很美；例子1 眼睛大、例子2 皮肤白、例子3 裙子好看。题目问"引用裙子想表达什么"→ 不能选"裙子好看"，要选"<b class="key">女生很美</b>"。</li><li><b class="key">09 年 39 题 BCD</b>（JD 的故事）：例子段落里的词（宗教信仰、教堂的召唤、家庭收入的沮丧）全在选项里，正确答案却在例子之外——<b class="key">例子不重要，例子所论述的那件事才重要</b>。</li><li><b class="key">做题口诀：例子题，先定位例子的起止，然后跳出例子找它的论点。</b></li></ul>
+<p><b class="key">(2) 因果题</b>——问"原因是什么"，你选了"结果"。</p>
+<ul><li>英语文章<b class="key">先果后因</b>（外国人说话把重点放前面）：先说结果，紧接着后面才是原因。</li><li><b class="key">英二 10 年 21 题</b>："a last victory because ___" → "最后一次胜利"是<b class="key">果</b>，后面的"银行破产"才是<b class="key">因</b>；选项 A 是"一次胜利"（=结果本身），直接排除。</li><li>这一题<b class="key">未必能直接选出 D</b>（金融危机 vs 银行破产，看着没关系），但用"先果后因"一定能把 A、B、C 全排掉——<b class="key">排除法就够做题了</b>。</li></ul>
+<blockquote>老师总结：<b class="key">"问你原因你去找结果，问你段落主旨你去找例子"——都叫答非所问。</b></blockquote>
+<h3>4.6 时态</h3>
+<p>选项里的<b class="key">时态</b>和原文不一致。</p>
+<ul><li><b class="key">英一 10 年 21 题 A</b>：原文"评论正以不可阻挡的趋势<b class="key">在下降</b>"（is disappearing / in retreat），选项说"<b class="key">已经消失</b>了"（has disappeared）——"正在下降"≠"已经消失"。</li><li>规则：<b class="key">选项里出现时态，一定要慎选；文中不是相同时态，就不选它。</b></li></ul>
+<h3>4.7 偷换概念</h3>
+<p>把原文的一个具体名词换成另一个近义但不同的名词，考<b class="key">仔细程度</b>。</p>
+<ul><li><b class="key">08 年 34 题 B</b>：原文说"军队制服的<b class="key">长度</b>（length）"，选项说"军队制服的<b class="key">设计</b>（design）"——长度 ≠ 设计。</li></ul>
+<h3>4.8 太绝对</h3>
+<p>原文没有绝对化表达，选项里出现了<b class="key">绝对化限定词</b>。</p>
+<ul><li>触发词：<b class="key">only（只有）、must（必须）、completely / fully（完全）、mainly（主要）</b> 这类。</li><li><b class="key">英二 12 年 30 题</b>：A 说"被服装厂商<b class="key">完全理解</b>（fully understood）"、C 说"被利益驱动商人<b class="key">主要推动</b>（mainly imposed）"——A 和 C 意思几乎一样，错就错在"完全""主要"这种绝对表达；原文没有 → A 排除，<b class="key">答案秒选 C</b>（C 去掉绝对词后是正确表述）。</li></ul>
+<h3>4.9 口头补充：比较级</h3>
+<p>字幕 10:09–10:12：<b class="key">"文章当中出现的比较级以及这个时态的一定要慎选。"</b><br>→ 选项里出现 <b class="key">more / less / -er / than</b> 这类比较，回原文确认"这个比较关系原文有没有"，没有就别选。（这条在导图上没有单独节点，是老师顺口补的。）</p>
+<h3>4.10 三个空框</h3>
+<p><b class="key">主动转被动 / 正化反说 / 同意替换</b>——导图上有节点但没内容，UP 说"后续做阅读时继续把这个地方给各位补充好，每次放在阅读的结尾"。</p>
+<hr>
+<h2>5. 把八类错因反过来用：一套可执行的做题流程</h2>
+<pre class="code"><code>① 读题干 → 判题型（主旨/段主/观点/例子/态度/猜词）
+      ↓ 用「三件套」直接调出做法，别临场想
+② 回原文定位 → 先抓段落主旨句
+      ↓ 主旨句后面的内容 = 解释，扫一眼就够
+③ 看选项 → 逐项过一遍「八类错因」清单
+      ↓ 范围？无中生有？过度推断？嫁接？答非所问？
+      ↓ 时态？偷换概念？太绝对？
+④ 排到只剩一个 → 选它；剩两个 → 回原文比对差别处</code></pre>
+<p><b class="key">四条最该记的话（视频原话）</b></p>
+<ol><li>"<b class="key">你们做题不要脑补</b>"（对应过度推断）</li><li>"<b class="key">例子不重要，重要的是例子所论述的那件事情</b>"（对应答非所问·例子题）</li><li>"<b class="key">外国人说话先果后因</b>"（对应答非所问·因果题）</li><li>"<b class="key">选项当中出现的时态、比较级，一定要慎选</b>"</li></ol>
+<hr>
+<h2>6. 本视频没讲、留给下一期的部分</h2>
+<div class="table-wrap"><table><thead><tr><th>分支</th><th>状态</th><th>已有信息</th></tr></thead><tbody><tr><td>题型（6 类）</td><td>只有骨架</td><td>见本文第 1 节表格；「做法」多为空框</td></tr><tr><td>文章结构</td><td>只有三个自问句</td><td>见第 2 节</td></tr><tr><td>标点符号</td><td><b class="key">已讲透</b>（5 条）</td><td>见第 3 节</td></tr><tr><td>选项错误原因</td><td><b class="key">已讲 8 类</b></td><td>见第 4 节；另 3 类空框</td></tr></tbody></table></div>
+<blockquote>结尾原话：「下一期我会继续给大家讲这个阅读一张纸的<b class="key">题型</b>部分，并且后续在做阅读的时候，我也会继续把这个地方给各位补充好，每次放在阅读的结尾。」</blockquote>
+<hr>
+<h2>7. 一页速查</h2>
+<p><b class="key">标点</b>：破折号=同义 / 冒号=同义 / 引号=反讽 / 分号=顺承 / 问号后=主旨</p>
+<p><b class="key">八类错因 + 一眼识别</b></p>
+<div class="table-wrap"><table><thead><tr><th>错因</th><th>一眼识别</th></tr></thead><tbody><tr><td>范围太大太小</td><td>选项名词比原文更宽/更窄（美国人→人类）</td></tr><tr><td>无中生有</td><td>选项里有个词/概念原文完全没出现</td></tr><tr><td>过度推断</td><td>选项 = 原文有的 + 多推的一步（威胁、抱怨、效率、损失）</td></tr><tr><td>不同内容嫁接</td><td>每个词都在原文，但这个<b class="key">搭配</b>原文没有</td></tr><tr><td>答非所问</td><td>例子题选了例子 / 因果题选了结果</td></tr><tr><td>时态</td><td>正在做 → 已经做完；选项时态与原文不符</td></tr><tr><td>偷换概念</td><td>长度→设计，一个名词被换成近义词</td></tr><tr><td>太绝对</td><td>only / must / fully / mainly 等绝对词，原文没有</td></tr><tr><td>比较级（补充）</td><td>more / less / -er / than，原文无比关系</td></tr></tbody></table></div>
+<p><b class="key">两个必背思维</b></p>
+<ul><li>例子题：例子范围先划出来，<b class="key">答案在例子外面</b>。</li><li>因果题：<b class="key">先果后因</b>，问原因别选结果；选不出答案也能靠它排三个。</li></ul>
+  </article>
+  <footer class="foot">
+    <span>阅读一张纸考点 · 背诵卡 06</span>
+    <a href="index.html">返回总览</a>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var KEY_THEME='recite.theme', KEY_DONE='recite.done.onepaper';
+  var root=document.documentElement, doc=document.getElementById('doc');
+  var side=document.getElementById('side'), navbtn=document.getElementById('navbtn');
+
+  /* file:// 或隐私模式下 localStorage 可能直接抛异常，用内存兜底 */
+  var mem={};
+  var LS={
+    get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return k in mem?mem[k]:null; } },
+    set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){ mem[k]=v; } },
+    del:function(k){ try{ localStorage.removeItem(k); }catch(e){ delete mem[k]; } }
+  };
+
+  /* ---- 主题 ---- */
+  function setTheme(t){ root.dataset.theme=t; LS.set(KEY_THEME,t);
+    var b=document.querySelector('[data-act="theme"]'); if(b) b.textContent = t==='dark' ? '☀ 日间' : '◐ 夜间'; }
+  setTheme(LS.get(KEY_THEME)|| (window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+
+  /* ---- 分节包裹 ---- */
+  function levelOf(n){
+    if(n.nodeType!==1) return 0;
+    var m=/^H([2-4])$/.exec(n.tagName); return m?+m[1]:0;
+  }
+  var frag=document.createDocumentFragment(), stack=[], n=0;
+  var nodes=[].slice.call(doc.childNodes);
+  nodes.forEach(function(node){
+    var lv=levelOf(node);
+    if(lv){
+      while(stack.length && stack[stack.length-1].level>=lv) stack.pop();
+      var sec=document.createElement('section');
+      sec.className='sec lv'+lv; sec.id='s'+(++n);
+      var head=document.createElement('div'); head.className='sec-head';
+      head.appendChild(node);
+      if(lv===2){
+        var mk=document.createElement('button');
+        mk.className='mark'; mk.type='button'; mk.title='标记这一节已背';
+        mk.innerHTML='<span>✓</span>';
+        mk.addEventListener('click',function(e){ e.stopPropagation(); toggleDone(sec); });
+        head.appendChild(mk);
+      }
+      var body=document.createElement('div'); body.className='sec-body';
+      sec.appendChild(head); sec.appendChild(body);
+      (stack.length?stack[stack.length-1].body:frag).appendChild(sec);
+      stack.push({level:lv,body:body,el:sec});
+    } else {
+      (stack.length?stack[stack.length-1].body:frag).appendChild(node);
+    }
+  });
+  doc.innerHTML=''; doc.appendChild(frag);
+
+  var secs=[].slice.call(doc.querySelectorAll('section.sec'));
+
+  /* ---- 折叠 ---- */
+  secs.forEach(function(s){
+    var head=s.querySelector(':scope > .sec-head');
+    head.addEventListener('click',function(e){
+      if(e.target.closest('.mark')) return;
+      s.classList.toggle('collapsed');
+    });
+  });
+
+  /* ---- 目录 ---- */
+  var toc=document.getElementById('toc');
+  var items=[];
+  secs.forEach(function(s){
+    var h=s.querySelector(':scope > .sec-head > h2, :scope > .sec-head > h3, :scope > .sec-head > h4');
+    if(!h) return;
+    var lv=+h.tagName[1];
+    var a=document.createElement('a');
+    a.className='toc-i l'+lv; a.href='#'+s.id;
+    a.textContent=h.textContent;
+    a.dataset.id=s.id;
+    a.addEventListener('click',function(ev){
+      ev.preventDefault();
+      /* 展开自己 + 所有祖先，否则嵌套在折叠节里的标题滚不到 */
+      var p=s;
+      while(p && p!==doc){ if(p.classList && p.classList.contains('sec')) p.classList.remove('collapsed'); p=p.parentNode; }
+      s.scrollIntoView({behavior:'smooth',block:'start'});
+      try{ history.replaceState(null,'','#'+s.id); }catch(err){ /* file:// 下不允许改 URL，忽略 */ }
+      if(innerWidth<940) side.classList.remove('open');
+    });
+    toc.appendChild(a);
+    items.push({a:a, s:s, h:h});
+  });
+
+  /* ---- 已背进度 ---- */
+  var done={};
+  try{ done=JSON.parse(LS.get(KEY_DONE)||'{}'); }catch(e){ done={}; }
+  var lv2=secs.filter(function(s){ return s.classList.contains('lv2'); });
+  function paintProgress(){
+    var c=lv2.filter(function(s){ return s.classList.contains('done'); }).length;
+    var pct=lv2.length? c/lv2.length*100:0;
+    document.getElementById('progbar').style.width=pct+'%';
+    document.getElementById('progtxt').textContent='已背 '+c+' / '+lv2.length;
+  }
+  function toggleDone(sec){
+    var on=sec.classList.toggle('done');
+    done[sec.id]=on;
+    if(!on) delete done[sec.id];
+    LS.set(KEY_DONE,JSON.stringify(done));
+    paintProgress();
+  }
+  lv2.forEach(function(s){ if(done[s.id]) s.classList.add('done'); });
+  paintProgress();
+  document.getElementById('reset').addEventListener('click',function(){
+    lv2.forEach(function(s){ s.classList.remove('done'); });
+    done={}; LS.del(KEY_DONE); paintProgress();
+  });
+
+  /* ---- 按钮 ---- */
+  function toggle(act){
+    if(act==='theme'){ setTheme(root.dataset.theme==='dark'?'light':'dark'); return; }
+    var cls=act==='quiz'?'quiz':'outline';
+    var on=doc.classList.toggle(cls);
+    document.querySelector('[data-act="'+act+'"]').classList.toggle('on',on);
+  }
+  document.querySelectorAll('.chip').forEach(function(b){
+    b.addEventListener('click',function(){ toggle(b.dataset.act); });
+  });
+
+  /* ---- 挖空：点一下揭开 ---- */
+  doc.addEventListener('click',function(e){
+    if(!doc.classList.contains('quiz')) return;
+    var k=e.target.closest('.key'); if(k) k.classList.toggle('open');
+  });
+
+  /* ---- 快捷键 ---- */
+  document.addEventListener('keydown',function(e){
+    if(e.target.matches('input,textarea')) return;
+    var k=e.key.toLowerCase();
+    if(k==='t'){ toggle('theme'); }
+    else if(k==='q'){ toggle('quiz'); }
+    else if(k==='o'){ toggle('outline'); }
+    else if(k==='escape'){ side.classList.remove('open'); }
+  });
+
+  /* ---- 目录筛选 ---- */
+  document.getElementById('filter').addEventListener('input',function(e){
+    var q=e.target.value.trim().toLowerCase();
+    items.forEach(function(it){
+      it.a.style.display = !q || it.a.textContent.toLowerCase().indexOf(q)>-1 ? '' : 'none';
+    });
+  });
+
+  /* ---- 滚动进度 + 当前小节 ---- */
+  var readbar=document.getElementById('readbar');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    readbar.style.width=(max>0? h.scrollTop/max*100:0)+'%';
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  if('IntersectionObserver' in window){
+    var active=null;
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var id=en.target.id;
+        if(active) active.classList.remove('cur');
+        active=items.filter(function(it){ return it.s===en.target; })[0];
+        if(active){ active.a.classList.add('cur'); active.a.scrollIntoView({block:'nearest'}); }
+      });
+    },{rootMargin:'-88px 0px -72% 0px',threshold:0});
+    secs.forEach(function(s){ io.observe(s); });
+  }
+
+  /* ---- 表格：点表头遮住整列（背单词时遮英文/遮中文）---- */
+  [].slice.call(doc.querySelectorAll('table')).forEach(function(tb){
+    var ths=[].slice.call(tb.querySelectorAll('thead th'));
+    if(ths.length<2) return;
+    ths.forEach(function(th,ci){
+      th.classList.add('th-tap');
+      th.title='点一下遮住这一列，再点恢复';
+      th.addEventListener('click',function(){
+        var cells=[].slice.call(tb.querySelectorAll('tbody tr')).map(function(tr){ return tr.children[ci]; });
+        var on=!th.classList.contains('colhide');
+        th.classList.toggle('colhide',on);
+        cells.forEach(function(td){ if(td) td.classList.toggle('colhide',on); });
+      });
+    });
+  });
+
+  /* ---- 移动端 ---- */
+  navbtn.addEventListener('click',function(){ side.classList.toggle('open'); });
+  doc.addEventListener('click',function(){ if(innerWidth<940) side.classList.remove('open'); });
+
+  /* ---- 定位 hash ---- */
+  if(location.hash){
+    var t=document.querySelector(location.hash);
+    if(t) setTimeout(function(){ t.scrollIntoView({block:'start'}); },60);
+  }
+})();
+</script>
+</body>
+</html>

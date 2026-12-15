@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>马哲思维导图 · 背诵卡</title>
+<style>
+:root{
+  --paper:#f4efe4; --card:#fffdf6; --ink:#211e19; --ink2:#565046; --ink3:#8b8375;
+  --rule:#dbd2c0; --rule2:#eae3d3; --accent:#b23a2e; --accent2:#8d2b22;
+  --soft:rgba(178,58,46,.07); --gold:#a5822f;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",STSong,SimSun,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  --side:296px;
+}
+html[data-theme="dark"]{
+  --paper:#14130f; --card:#1c1a15; --ink:#eae2d2; --ink2:#b3aa99; --ink3:#7d7668;
+  --rule:#332f27; --rule2:#26231d; --accent:#e0685c; --accent2:#f08a7e;
+  --soft:rgba(224,104,92,.1); --gold:#cfa64a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--serif); font-size:16.5px; line-height:1.86;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 12% -8%, var(--soft), transparent 42%);
+  background-repeat:no-repeat;
+}
+::selection{background:var(--accent); color:#fff}
+
+.readbar{position:fixed; inset:0 0 auto 0; height:2px; background:transparent; z-index:60}
+.readbar i{display:block; height:100%; width:0; background:var(--accent); transition:width .08s linear}
+
+/* ---- 侧栏 ---- */
+.side{
+  position:fixed; inset:0 auto 0 0; width:var(--side); z-index:50;
+  background:var(--card); border-right:1px solid var(--rule);
+  display:flex; flex-direction:column; gap:14px; padding:26px 20px 18px;
+  overflow:hidden;
+}
+.side-head .kicker{font-family:var(--sans); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink3)}
+.kicker .num{color:var(--accent); font-weight:700}
+.side-title{font-size:22px; line-height:1.35; margin:8px 0 4px; font-weight:600; letter-spacing:.01em}
+.side-sub{font-family:var(--sans); font-size:12px; color:var(--ink3); letter-spacing:.04em}
+
+.ctrls{display:flex; flex-wrap:wrap; gap:6px}
+.chip{
+  font-family:var(--sans); font-size:12px; color:var(--ink2);
+  background:transparent; border:1px solid var(--rule); border-radius:2px;
+  padding:5px 9px; cursor:pointer; letter-spacing:.02em;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent)}
+.chip.on{background:var(--accent); border-color:var(--accent); color:#fff}
+
+.prog{display:flex; flex-direction:column; gap:6px}
+.prog-bar{height:3px; background:var(--rule2); overflow:hidden}
+.prog-bar i{display:block; height:100%; width:0; background:var(--accent); transition:width .3s ease}
+.prog-txt{display:flex; justify-content:space-between; align-items:center; font-family:var(--sans); font-size:11.5px; color:var(--ink3)}
+.reset{background:none; border:0; padding:0; color:var(--ink3); font-family:var(--sans); font-size:11.5px; cursor:pointer; text-decoration:underline dotted}
+.reset:hover{color:var(--accent)}
+
+.filter{
+  width:100%; font-family:var(--sans); font-size:12.5px; color:var(--ink);
+  background:transparent; border:1px solid var(--rule2); border-radius:2px;
+  padding:7px 9px; outline:none;
+}
+.filter:focus{border-color:var(--accent)}
+.filter::placeholder{color:var(--ink3)}
+
+.toc{flex:1; overflow-y:auto; margin:0 -6px; padding:0 6px; scrollbar-width:thin}
+.toc-i{
+  display:block; font-family:var(--sans); font-size:12.5px; line-height:1.5;
+  color:var(--ink2); text-decoration:none; padding:5px 8px; border-left:2px solid transparent;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.toc-i.l2{color:var(--ink); font-weight:600; margin-top:6px}
+.toc-i.l3{padding-left:20px; font-size:12px}
+.toc-i.l4{padding-left:32px; font-size:11.5px; color:var(--ink3)}
+.toc-i:hover{color:var(--accent); background:var(--soft)}
+.toc-i.cur{color:var(--accent); border-left-color:var(--accent); background:var(--soft)}
+
+.side-foot{font-family:var(--sans); font-size:11.5px; color:var(--ink3); display:flex; flex-direction:column; gap:4px; border-top:1px solid var(--rule2); padding-top:12px}
+.side-foot a{color:var(--ink2); text-decoration:none}
+.side-foot a:hover{color:var(--accent)}
+.hint{font-size:10.5px; letter-spacing:.03em}
+
+.navbtn{display:none; position:fixed; top:14px; left:14px; z-index:70; width:40px; height:40px;
+  border:1px solid var(--rule); background:var(--card); color:var(--ink); font-size:16px; border-radius:2px; cursor:pointer}
+
+/* ---- 正文 ---- */
+.wrap{margin-left:var(--side); padding:56px 40px 120px; max-width:860px}
+.hero{margin-bottom:44px}
+.hero .kicker{font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink3)}
+.hero h1{font-size:clamp(28px,4vw,40px); line-height:1.3; margin:12px 0 0; font-weight:600; letter-spacing:.005em}
+.hero-line{height:1px; background:linear-gradient(90deg,var(--accent),var(--rule) 45%,transparent); margin-top:26px}
+
+.doc{counter-reset:sec}
+.doc > p, .sec-body > p{margin:0 0 1.05em}
+
+h2,h3,h4{font-weight:600; line-height:1.45}
+.sec-head{cursor:pointer; position:relative; display:flex; align-items:flex-start; gap:10px}
+h2,h3,h4{scroll-margin-top:24px}
+.sec-head:hover .mark{opacity:1}
+h2{font-size:24px; margin:52px 0 18px; padding-top:16px; border-top:1px solid var(--rule); width:100%}
+h2::before{counter-increment:sec; content:"§ " counter(sec,decimal-leading-zero); display:block;
+  font-family:var(--sans); font-size:10.5px; letter-spacing:.2em; color:var(--accent); margin-bottom:8px}
+h3{font-size:18.5px; margin:34px 0 12px; color:var(--ink)}
+h3::before{content:"◆ "; color:var(--accent); font-size:.62em; vertical-align:.18em; margin-right:2px}
+h4{font-size:16px; margin:24px 0 8px; color:var(--ink2); font-family:var(--sans); letter-spacing:.02em}
+h4::before{content:"— "; color:var(--ink3)}
+
+.mark{
+  flex:0 0 auto; margin-left:auto; margin-top:6px; width:24px; height:24px; border-radius:50%;
+  border:1px solid var(--rule); background:transparent; color:transparent; cursor:pointer;
+  font-size:12px; line-height:1; opacity:0; transition:opacity .15s, border-color .15s, background .15s, color .15s;
+}
+.mark:hover{border-color:var(--accent)}
+.sec.done > .sec-head .mark{opacity:1; background:var(--accent); border-color:var(--accent); color:#fff}
+.sec.done > .sec-head h2{color:var(--ink2)}
+
+/* 只看标题：藏掉正文叶子节点，保留各级标题 */
+.outline .sec-body > p,
+.outline .sec-body > ul,
+.outline .sec-body > ol,
+.outline .sec-body > pre,
+.outline .sec-body > blockquote,
+.outline .sec-body > .table-wrap,
+.outline .sec-body > hr{display:none}
+
+.sec.collapsed > .sec-body{display:none}
+.sec.collapsed > .sec-head h2::after, .sec.collapsed > .sec-head h3::after{
+  content:" …"; color:var(--ink3); font-family:var(--sans); font-size:.7em}
+
+.key{font-weight:600; color:var(--ink);
+  background:linear-gradient(transparent 58%, var(--soft) 0, var(--soft) 92%, transparent 0);
+  padding:0 1px}
+.quiz .key{filter:blur(5px); cursor:pointer; opacity:.9; transition:filter .18s}
+.quiz .key.open{filter:none}
+
+code{font-family:var(--mono); font-size:.88em; background:var(--rule2); padding:.12em .34em; border-radius:2px; color:var(--accent2)}
+pre.code{
+  font-family:var(--mono); font-size:12.6px; line-height:1.62; letter-spacing:0;
+  background:var(--card); border:1px solid var(--rule2); border-left:2px solid var(--accent);
+  padding:16px 18px; margin:18px 0; overflow-x:auto; tab-size:2;
+  font-variant-ligatures:none; color:var(--ink);
+}
+pre.code code{background:none; padding:0; color:inherit; font-size:inherit; white-space:pre}
+
+blockquote{
+  margin:18px 0; padding:12px 18px; border-left:2px solid var(--accent);
+  background:var(--soft); color:var(--ink2); font-size:15.5px;
+}
+blockquote code{background:rgba(0,0,0,.05)}
+html[data-theme="dark"] blockquote code{background:rgba(255,255,255,.07)}
+
+ul,ol{margin:0 0 1.1em; padding-left:1.5em}
+li{margin:.28em 0}
+li > ul, li > ol{margin:.3em 0 .2em}
+ul li::marker{color:var(--accent)}
+ol li::marker{color:var(--ink3); font-family:var(--sans); font-size:.9em}
+
+hr{border:0; height:1px; background:var(--rule2); margin:34px 0}
+
+.table-wrap{margin:20px 0; overflow-x:auto; border:1px solid var(--rule2); background:var(--card)}
+table{border-collapse:collapse; width:100%; font-size:14.5px; font-family:var(--sans); line-height:1.7}
+th{background:var(--soft); color:var(--ink); font-weight:600; font-size:13px; letter-spacing:.03em;
+  text-align:left; padding:10px 12px; border-bottom:1px solid var(--rule); white-space:nowrap}
+td{padding:9px 12px; border-bottom:1px solid var(--rule2); vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--soft)}
+td:first-child{color:var(--ink); font-weight:500}
+td code{font-size:.9em}
+
+/* 点表头遮列：背单词用 */
+th.th-tap{cursor:pointer; user-select:none}
+th.th-tap::after{content:" ⌄"; color:var(--ink3); font-size:10px}
+th.colhide::after{content:" ⋯"}
+td.colhide{color:transparent!important; background:var(--soft); position:relative}
+td.colhide *{visibility:hidden}
+td.colhide::before{content:"•"; position:absolute; left:12px; top:9px; color:var(--ink3); visibility:visible}
+html[data-theme="dark"] td.colhide{background:var(--rule2)}
+
+.foot{margin-top:72px; padding-top:18px; border-top:1px solid var(--rule2);
+  font-family:var(--sans); font-size:12px; color:var(--ink3); display:flex; justify-content:space-between}
+.foot a{color:var(--ink2); text-decoration:none}
+.foot a:hover{color:var(--accent)}
+
+@media (max-width:940px){
+  .side{transform:translateX(-100%); transition:transform .25s ease; box-shadow:0 0 40px rgba(0,0,0,.18)}
+  .side.open{transform:none}
+  .navbtn{display:block}
+  .wrap{margin-left:0; padding:72px 20px 100px}
+  h2{font-size:21px}
+}
+@media print{
+  .side,.navbtn,.readbar,.mark,.ctrls,.filter,.prog{display:none!important}
+  .wrap{margin:0; padding:0; max-width:none}
+  body{background:#fff; color:#000; font-size:11pt}
+  pre.code{page-break-inside:avoid; font-size:9pt}
+  .table-wrap{page-break-inside:avoid}
+  .sec.collapsed > .sec-body{display:block}
+  /* 打印时无视「只看标题」与遮列，全部还原 */
+  .outline .sec-body > p, .outline .sec-body > ul, .outline .sec-body > ol,
+  .outline .sec-body > pre, .outline .sec-body > blockquote,
+  .outline .sec-body > .table-wrap, .outline .sec-body > hr{display:revert}
+  th.colhide::after{content:none}
+  td.colhide{color:inherit!important; background:none!important}
+  td.colhide *{visibility:visible}
+  td.colhide::before{content:none}
+  .quiz .key{filter:none}
+}
+</style>
+</head>
+<body>
+<div class="readbar"><i id="readbar"></i></div>
+
+<button class="navbtn" id="navbtn" aria-label="目录">☰</button>
+
+<aside class="side" id="side">
+  <div class="side-head">
+    <div class="kicker">背诵卡 <span class="num">07</span> / 7</div>
+    <div class="side-title">马哲思维导图</div>
+    <div class="side-sub">三章 · 44 考点 · 一页速查</div>
+  </div>
+
+  <div class="ctrls">
+    <button class="chip" data-act="theme" title="切换深浅色 (T)">◐ 夜间</button>
+    <button class="chip" data-act="quiz" title="遮住加粗关键词 (Q)">◑ 挖空</button>
+    <button class="chip" data-act="outline" title="只留标题，自测用 (O)">☰ 只看标题</button>
+  </div>
+
+  <div class="prog">
+    <div class="prog-bar"><i id="progbar"></i></div>
+    <div class="prog-txt"><span id="progtxt">已背 0 / 0</span><button class="reset" id="reset">重置</button></div>
+  </div>
+
+  <input class="filter" id="filter" type="search" placeholder="筛选小节…" autocomplete="off">
+
+  <nav class="toc" id="toc"></nav>
+
+  <div class="side-foot">
+    <a href="index.html">← 全部背诵卡</a>
+    <span class="hint">T 主题 · Q 挖空 · O 大纲</span>
+  </div>
+</aside>
+
+<main class="wrap">
+  <header class="hero">
+    <div class="kicker">政治 · 马原 · 背诵卡 <span class="num">07</span></div>
+    <h1>一节课搞定马哲 · 思维导图全梳理</h1>
+    <div class="hero-line"></div>
+  </header>
+  <article class="doc" id="doc">
+<blockquote>UP：考研政治张修齐 ｜ 时长 56m14s ｜ 27 考研<br>视频本身是"对着思维导图讲一遍全部考点"，所以笔记按导图结构重建，每个节点下补上老师口播里真正有用的判断句和考情。</blockquote>
+<hr>
+<h2>0. 开篇：这门课怎么算分、怎么学</h2>
+<h3>分值账</h3>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>分值</th></tr></thead><tbody><tr><td>马原总分</td><td>24 分（选择 14 + 分析 10）</td></tr><tr><td><b class="key">马哲</b>正常年份</td><td><b class="key">18 分 = 选择 8（2 单选 + 3 多选）+ 分析 10</b></td></tr><tr><td>去年（特殊年份）</td><td><b class="key">18 分 = 选择 13（3 单选 + 5 多选）+ 分析 5</b></td></tr></tbody></table></div>
+<p>去年分析题有半道考了政治经济学，马哲分析只剩 5 分，命题老师就把选择题加码到 3 单选 + 5 多选（五道多选全考马哲），硬凑回 18 分。老师的判断：命题那里大概有个"怎么着也得 18 分"的隐性要求。</p>
+<p><b class="key">结论：马哲 ≈ 整个马原的四分之三。比重非常高。</b></p>
+<h3>三条"别做梦"的提醒</h3>
+<ol><li><b class="key">马哲永远不可能押中选择题。</b> 材料不可能一样（老师看报纸找的材料，命题老师肯定不一样），就算材料撞了，考的点也不会一样，就算点也一样，<b class="key">选项的表述也不可能一样</b>。</li><li><b class="key">单纯背书毫无作用。</b> 只能靠理解 + 技巧。刷 1000 题、800 题、刷 1 万题都没用。</li><li><b class="key">模拟题的对错毫无意义。</b> 原话类比："你去考研，然后说我的大拇指头比别人的粗一点"——就是这么可笑。做对了做错了都不说明问题。</li></ol>
+<h3>思维导图只有马哲真的有用</h3>
+<p>政治里其他科目（政经、科社、毛中特、新思想、史纲、道法）的"思维导图"只是把书上知识点换个表现形式；<b class="key">只有马哲的思维导图是真框架</b>，因为马哲本身就是一套概念关系网。</p>
+<h3>技巧从哪来</h3>
+<ul><li>1000 题带刷里已经讲过"真题可能用到的排除干扰选项"的全部手法</li><li>10 月有专门的<b class="key">真题技巧课</b>（6 次：马原 2 次、毛特 1、新思想 1、史纲 1、道法 1，只讲真题）</li></ul>
+<hr>
+<h2>1. 全书总框架（三章）</h2>
+<pre class="code diagram"><code>马克思主义哲学（课本马原第一、二、三章）
+│
+├─ 第一章 世界的物质性及发展规律
+│   ├─ 哲学分类 ······························ 考点 5
+│   ├─ 唯物论（物质观 / 意识观 / 三原理）···· 考点 6~12  ★★★
+│   └─ 辩证法（两特征 / 三规律 / 五范畴）···· 考点 13~20 ★★★
+│
+├─ 第二章 实践与认识及其发展规律
+│   ├─ 实践与认识（实践观 / 认识观）········· 考点 21~25  ★★★
+│   ├─ 真理与价值（真理观 / 价值观）········· 考点 26~31  ★★★
+│   └─ 认识世界和改造世界 ··················· 考点 32~33
+│
+└─ 第三章 人类社会及其发展规律
+    ├─ 唯物史观（社会存在 / 社会意识 / 生产力 / 生产关系 / 经济基础 / 上层建筑）· 考点 34~38 ★★★
+    ├─ 社会历史发展的动力 ··················· 考点 39~41
+    └─ 群众史观（人民群众 / 个人作用）······· 考点 42~44  ★★★</code></pre>
+<blockquote>星号（★★★）是老师在导图上标的重点章节。</blockquote>
+<hr>
+<h2>2. 第一章 · 哲学分类（考点 5）</h2>
+<h3>2.1 哲学基本问题</h3>
+<p>恩格斯：<b class="key">全部哲学，尤其是近代哲学的基本问题，就是思维和存在的关系问题。</b></p>
+<p>记住这句话没用，要把它<b class="key">同义替换成"物质和意识的关系"</b>，然后拆成两个方面：</p>
+<pre class="code diagram"><code>哲学基本问题（思维和存在的关系）
+│
+├─ 第一方面：何为第一性（谁是本原）
+│   ├─ 唯物主义 —— 物质是世界的本原
+│   └─ 唯心主义 —— 精神/意识是世界的本原
+│
+└─ 第二方面：有无同一性（思维能否正确认识存在）
+    ├─ 可知论 —— 能认识世界
+    └─ 不可知论 —— 无法（完全）认识世界</code></pre>
+<p><b class="key">要点：</b></p>
+<ul><li>唯物主义<b class="key">都是</b>可知论；唯心主义<b class="key">有的可知、有的不可知</b>（具体哪些不用管，没人问）。</li><li>"我们无法认识事物的本质"——这就是不可知论。</li></ul>
+<h3>2.2 考情提醒（重要）</h3>
+<ul><li>老师说：<b class="key">17 年真题里没考过这一块</b>。小橙书上标了 17 年的考评。</li><li>为什么从 17 年说起：2010 年之前马哲是<b class="key">单独一门课</b>，2010 年才合并成"马克思主义基本原理"。所以能查的真题只有 2010 年之后的。</li><li><b class="key">结论：搞不清唯物主义/唯心主义、可知/不可知、辩证法/形而上学，不用太纠结。</b> 这块能出题，但不是重点。</li></ul>
+<h3>2.3 "怎样存在"：辩证法 vs 形而上学</h3>
+<pre class="code diagram"><code>怎样存在
+├─ 辩证法：用联系、发展的观点看世界，
+│          认为发展的根本原因在于事物的内部矛盾
+└─ 形而上学：用孤立、静止的观点看世界，
+             否认事物内部矛盾的存在和作用</code></pre>
+<p><b class="key">核心技巧：同义替换。</b></p>
+<ul><li>看到"辩证法" → 换成 <b class="key">全面、联系、发展</b></li><li>看到"形而上学" → 换成 <b class="key">片面、孤立、静止</b></li></ul>
+<p><b class="key">形而上学词源</b>（老师讲的，纯涨知识，不考）：亚里士多德死后，后人整理遗稿，研究"有形东西"的编成《物理学》，研究灵魂这类"无形东西"的放在物理学<b class="key">之后</b>，英文 metaphysics 就是"物理学之后"。明治维新时日本学者用《易经》"形而上者谓之道，形而下者谓之器"翻译成"形而上学"。</p>
+<p><b class="key">生活化理解</b>：班主任说"你今天这么混，以后能有什么出息"——你可以回："老师您这就有点形而上学了，今天的我不代表明天的我。"看爆米花电影只问"谁是好人谁是坏蛋"也是形而上学；能看出 DC 蝙蝠侠"代表正义却凌驾法律"这种复杂性的，就是辩证法了。</p>
+<h3>2.4 最容易混的一点：这是两个不同层面</h3>
+<p><b class="key">唯物/唯心</b> 和 <b class="key">辩证/形而上学</b> 是两个独立维度，像"智商高"和"颜值高"——可以各种组合：</p>
+<ul><li>辩证唯物主义 ✅（我们）</li><li>形而上学唯物主义（机械唯物主义）</li><li>辩证唯心主义（黑格尔）</li><li>形而上学唯心主义</li></ul>
+<p><b class="key">"合起来才叫哲学。"</b></p>
+<hr>
+<h2>3. 第一章 · 唯物论（考点 6~12）★★★</h2>
+<h3>3.0 记忆口诀：两观三原理</h3>
+<ul><li><b class="key">两观</b> = 物质观 + 意识观</li><li><b class="key">三原理</b> = 物质与意识的辩证关系、主观能动性与客观规律性的关系、世界的物质统一性</li></ul>
+<blockquote>老师原话："你问别人'你知道什么是两观三原理吗'，唬他一下。"</blockquote>
+<h3>3.1 物质观（考点 6~9）</h3>
+<pre class="code diagram"><code>物质观
+├─ *物质 ················· 考点6
+├─ *运动
+├─ *静止 ················· 考点7
+├─ *时空
+├─ *物质世界二重化 ······· 考点8（新增，还没出过题）
+└─ *物质与意识的辩证关系 · 考点9</code></pre>
+<h4>物质</h4>
+<p>书上四个字：<b class="key">客观实在</b>。列宁的定义解决了"什么叫客观实在"——<b class="key">不依赖于人的意识的就是客观的，就是客观实在</b>。</p>
+<h4>运动</h4>
+<p>= <b class="key">一切变化</b>（位置变化、想法变化、变高变胖都算）。</p>
+<p><b class="key">物质与运动不可分割</b>——这是最容易出题的关系：</p>
+<ul><li>只讲物质、不讲运动 → 你讲的是绝对静止的物质 → <b class="key">形而上学</b></li><li>只讲运动、不讲物质 → 抽象空洞的运动 → <b class="key">唯心主义</b></li></ul>
+<h4>静止</h4>
+<p><b class="key">相对静止</b>。运动是绝对的，静止是相对的。</p>
+<ul><li>否认相对静止、只承认绝对运动 → <b class="key">相对主义诡辩论</b></li><li>老师举的例子：渣男说"我只爱你一个人，否则天打雷劈"，被抓包后说"发誓的那个是<b class="key">昨天的我</b>，今天的我没发"——这就是"昨日之我非今日之我"的诡辩。</li><li>正面例子：社会主义"处于并将长期处于初级阶段"= 相对静止，但每天都在发展 = 绝对运动。</li></ul>
+<h4>时空</h4>
+<ul><li><b class="key">时间空间是物质运动的存在形式</b>（这句话要背，可能考原句也可能考变体）</li><li>时空的<b class="key">客观实在性是绝对的</b>（不以人的意志为转移）</li><li>但具体事物的时空是<b class="key">相对的</b>（在一定条件下）</li></ul>
+<h4>物质世界二重化（新增考点，还没出过题，要特别注意）</h4>
+<p>人类诞生之后，<b class="key">自然界中分化出了人类社会，客观世界中分化出了主观世界</b>。</p>
+<h4>物质与意识的辩证关系</h4>
+<p>物质决定意识，意识反作用于物质。（"小朋友都会讲"，从来不难）</p>
+<h3>3.2 意识观（考点 9~12）</h3>
+<pre class="code diagram"><code>意识观
+├─ *意识
+├─ *起源
+├─ *本质
+├─ *作用 ················· 考点9
+├─ *意识与人工智能 ······· 考点11
+└─ *世界的物质统一性 ····· 考点12</code></pre>
+<h4>意识的本质</h4>
+<p><b class="key">人脑的机能和属性</b>。→ 石头没有意识，人工智能再聪明在书上也没有意识，机器人也没有意识。</p>
+<blockquote>"机器人现在也能跳舞、能后空翻，我都不能后空翻，但他没有意识。"<br><b class="key">考试口径：意识是人所特有的专属产品。</b></blockquote>
+<h4>意识的起源</h4>
+<p>自然界发展的产物 + 人类社会发展的产物。（没什么可处理的）</p>
+<h4>意识的本质（内容/形式）</h4>
+<ul><li><b class="key">内容是客观的</b>（你想的所有东西都来自客观世界）</li><li><b class="key">形式是主观的</b>（你在想什么，别人不知道，只有你自己知道）</li></ul>
+<p>反证：如果生下来就关小黑屋，只给营养液养到 50 岁，看不见听不见——你脑子里什么都没有，因为没接触过客观世界。</p>
+<h4>意识的作用：能动</h4>
+<p><b class="key">注意：是"能动"，不是"主动"。</b></p>
+<ul><li>能动 = <b class="key">有计划、有目的、有创造性</b> = 有意识</li><li>因为意识是人所特有的，所以"能动"这个词<b class="key">只能用在人身上</b></li></ul>
+<p><b class="key">两个必错表述（考过）：</b></p>
+<ul><li>❌ "自然界能动的……" —— 自然界没有意识</li><li>❌ "机器人能动的……" —— 机器人没有意识</li><li>✅ 只有"人有意识地/能动地……"</li></ul>
+<h4>意识与人工智能（2021 版教材新增，连续考多年，今年大概率还考）</h4>
+<p><b class="key">把握一个点就够：人工智能无法超越人类。</b></p>
+<blockquote>原话："你认不认可不重要，反正你考试的时候按书上的去选就行了。"</blockquote>
+<p>老师感慨：2021 版教材加这个考点时，讲课连例子都举不出来；几年后 AI 都能出短剧了，当年被嘲笑"人工智障"，现在看很有前瞻性。</p>
+<h4>世界的物质统一性</h4>
+<p><b class="key">世界是统一的，统一于物质；它的统一是多样性的统一。</b></p>
+<p>追本溯源，自然界、人类社会、人的意识最终都是物质的。选择题会带一句，记住"世界统一于物质"就够了。</p>
+<h3>3.3 三原理（考点 9~12）</h3>
+<div class="table-wrap"><table><thead><tr><th>原理</th><th>一句话</th></tr></thead><tbody><tr><td>物质与意识的辩证关系</td><td>物质决定意识，意识反作用于物质</td></tr><tr><td>主观能动性与客观规律性</td><td>要尊重客观规律，又要发挥主观能动性</td></tr><tr><td>世界的物质统一性</td><td>世界统一于物质（唯物论"一锤定音"的收尾）</td></tr></tbody></table></div>
+<hr>
+<h2>4. 第一章 · 辩证法（考点 13~20）★★★</h2>
+<h3>4.0 记忆口诀：二三五</h3>
+<pre class="code diagram"><code>辩证法
+├─ 二特征
+│   ├─ *原理-普遍联系 ······· 考点13
+│   └─ *原理-变化发展 ······· 考点14
+├─ 三规律
+│   ├─ *对立统一规律 ········ 考点15 &amp; 16
+│   ├─ *量变质变规律 ········ 考点17
+│   └─ *否定之否定规律 ······ 考点17
+├─ 五范畴（考点18）
+│   ├─ *内容 VS 形式
+│   ├─ *本质 VS 现象
+│   ├─ *原因 VS 结果
+│   ├─ *必然 VS 偶然
+│   └─ *现实 VS 可能
+├─ *唯物辩证法 ·············· 考点19
+└─ *六大思维能力 ············ 考点20</code></pre>
+<blockquote>2 + 3 = 5，所以叫"二三五"。</blockquote>
+<h3>4.1 两大特征</h3>
+<h4>普遍联系（考点 13）</h4>
+<p><b class="key">四个"性"：</b></p>
+<ol><li><b class="key">客观性</b> —— 联系不是你想出来的，不是主观臆想的</li><li><b class="key">普遍性</b> —— 万事万物都普遍联系</li><li><b class="key">多样性</b> —— 有必然的/偶然的、直接的/间接的、本质的/非本质的</li><li><b class="key">条件性</b> —— 有有利条件、不利条件</li></ol>
+<p><b class="key">老师举的例子（很生动，可当分析题素材）</b>：美国 AI 公司建数据中心 → 大量订芯片 → 芯片厂产能就那么多（投入巨大 + 技术门槛）→ 8 个车间 7 个做 AI 芯片 → 其他芯片产能没了 → 你买手机涨 1000~2000 块。"你说这跟我有什么关系？"——世界是普遍联系的。</p>
+<p><b class="key">方法论</b>：看问题要有全局观，别只盯着自己一亩三分地。进公司看一个人，不能只看他能力，还要看他跟谁关系好、人脉网络什么样（"有些人能力很差，可能是老板的外甥"）。</p>
+<h4>变化发展（考点 14）</h4>
+<p><b class="key">新事物的产生、旧事物的灭亡。</b></p>
+<p><b class="key">关键：判断新事物用的是"历史的维度"——符合历史发展方向的才是新事物。</b></p>
+<blockquote>反例：新出的 iPhone 28，如果连 5G 都用不了、存储装不下游戏、拍照像马赛克、看视频一直转圈——那它也只能叫<b class="key">旧事物</b>，因为不符合历史发展方向。</blockquote>
+<p><b class="key">方法论</b>：看人不要只看当下。别人突然起号了、发达了，你要看看人家之前承受了什么。<b class="key">"没有根基的成功一定不持久。了解过去才能更好地预见未来。"</b></p>
+<p><b class="key">易错题示例</b>："事物之间的联系是主观的" —— 这句话就是唯心主义，一看就该知道错。老师原话："如果你此时此刻还完全感觉不到他有问题，听书一句劝——吃点好的。"</p>
+<h3>4.2 三大规律</h3>
+<h4>对立统一规律（考点 15 &amp; 16）</h4>
+<p>矛盾 = 对立统一 = <b class="key">同一性 + 斗争性</b></p>
+<div class="table-wrap"><table><thead><tr><th></th><th>含义</th><th>关键词</th></tr></thead><tbody><tr><td>同一性</td><td>矛盾双方相互依存、相互贯通、相互转化</td><td>依存</td></tr><tr><td>斗争性</td><td>相互排斥、相互分离</td><td>排斥</td></tr></tbody></table></div>
+<p>例子：没有观众就没有演员，没有学生就没有老师；没有坏人也就无所谓好人，没有战争也就无所谓和平。</p>
+<p><b class="key">考情（重要）</b>：</p>
+<ul><li><b class="key">选择题不怎么考这一块</b>。17 年只考过一道单选题"白马非马"，考的其实是共性个性。</li><li><b class="key">分析题特别喜欢考矛盾</b>，而且分析题<b class="key">有套路模板</b>——"他们既有区别又有联系，区别是……同一性指……斗争性指……"，套公式背下来就能拿下。</li><li>原话："最难的永远是选择题。"</li></ul>
+<p><b class="key">矛盾普遍性 / 特殊性 = 共性 / 个性。</b> 矛盾无处不在、无时不有。</p>
+<p>老师延伸：人生就是遇到问题、解决问题的过程。有钱的有有钱的烦恼，没工作的有没工作的烦恼——"哪怕你说我人生太顺了，最终也有时间来惩罚你，到今天为止也没有谁长生不老。"（追求长生的皇帝最后结局都一样，反而更痛苦。）所以哲学家普遍长寿——<b class="key">格局</b>。</p>
+<h4>量变质变规律（考点 17）</h4>
+<ul><li><b class="key">量变</b>：数量的改变、排列秩序的改变</li><li><b class="key">质变</b>：性质的变化</li></ul>
+<p>老师的例子：买漫画——七龙珠、圣传（90 年代老二次元，代购一套正版一千块）、GTO 麻辣教师（"我之所以成为老师，就是因为看了这套漫画"）、死亡笔记、进击的巨人、压人、死神……"你看，量变引起质变，我现在基本上小有收藏。"</p>
+<h4>否定之否定规律（考点 17）</h4>
+<p><b class="key">肯定 → 否定 → 否定之否定。</b></p>
+<p><b class="key">关键问题：为什么不是"肯定→否定→肯定→否定"这样循环？</b></p>
+<p>因为<b class="key">否定之否定已经不是原来的肯定了</b>。老师用恋爱解释：</p>
+<ul><li>喜欢一个人时，他干什么都好，缺点全被屏蔽（<b class="key">肯定</b>，片面的）</li><li>关系破裂、形象崩塌，只想到最不堪的那一面，走到另一个极端（<b class="key">否定</b>，还是片面的）</li><li>时间抚平伤口，又想起当年的好，世纪大和解（<b class="key">否定之否定</b>）——但这时你<b class="key">既知道好也知道不好，既知道优点也知道缺点</b>，你成熟了，不再是原来那个片面的肯定</li></ul>
+<p><b class="key">"螺旋式上升、波浪式前进。"</b></p>
+<p><b class="key">考情：从来没考过</b>，只作为<b class="key">干扰选项</b>出现，分析题也不考。原理本身复杂，性价比低。</p>
+<h3>4.3 五大范畴（考点 18）</h3>
+<div class="table-wrap"><table><thead><tr><th>范畴</th><th>定义</th><th>老师的例子</th></tr></thead><tbody><tr><td><b class="key">内容 VS 形式</b></td><td>内容是组成事物的要素；形式是要素排列的方式</td><td>一个人的学历、爱好、工作 = 内容；他穿休闲装还是西装 = 形式</td></tr><tr><td><b class="key">本质 VS 现象</b></td><td>本质是事物内在联系，稳定不变；现象是外在表现，多变易逝</td><td>穿带领子还是不带 = 现象（变）；"我就是 real" = 本质（不变）</td></tr><tr><td><b class="key">原因 VS 结果</b></td><td>引起现象的现象叫原因；被现象引起的现象叫结果</td><td>看了那套漫画 + 家庭 + 人际关系 → 造就今天的我</td></tr><tr><td><b class="key">必然 VS 偶然</b></td><td>必然是确定不移的趋势；偶然是可能这样也可能那样的趋势</td><td>只要考研还在，我必然继续教；但如果粉丝涨起来，我有可能去开蛋饼店（"张三蛋饼"，门口贴马克思主义标语，套餐叫"对立统一""否定之否定"）</td></tr><tr><td><b class="key">现实 VS 可能</b></td><td>现实是当下的客观存在</td><td>我现在是考研政治老师；未来也许蛋饼集团港股上市</td></tr></tbody></table></div>
+<p><b class="key">考情</b>：</p>
+<ul><li><b class="key">分析题只考过"必然偶然"</b>（而且是很偶然的原因考的）</li><li><b class="key">选择题近十年只考过"必然偶然"</b>；往前十年"原因和结果"也考过</li><li>其余基本没出过题，重点是理解它们内在逻辑一以贯之</li></ul>
+<h3>4.4 唯物辩证法 / 六大思维能力（考点 19、20）</h3>
+<p>导图上有节点，视频里没展开讲。</p>
+<hr>
+<h2>5. 第二章 · 实践与认识及其发展规律</h2>
+<h3>5.0 章框架</h3>
+<pre class="code diagram"><code>第二章 实践与认识及其发展规律
+│
+├─ 实践与认识 ·············· 考点21~25  ★★★
+│   ├─ 实践观 —— 本质 / 特征 / 要素 / 关系 / 类型
+│   └─ 认识观 —— 本质 / 路线 / 阶段 / 因素 / 飞跃
+│
+├─ 真理与价值 ·············· 考点26~31  ★★★
+│   ├─ 真理观 —— 本质 / 特性 / 标准
+│   └─ 价值观 —— 本质 / 特性 / 评价
+│
+└─ 认识世界和改造世界 ······ 考点32~33
+    ├─ 必然 VS 自由
+    ├─ 守正 VS 创新
+    └─ 改造客观世界 VS 改造主观世界</code></pre>
+<blockquote>老师自评："我这个才叫真正的思维导图——<b class="key">要把不重要的都剥离开来，露出最核心最内核的东西</b>。只是把书上考点换个形式表现出来的，看上去乱七八糟的，那不叫思维导图。"</blockquote>
+<h3>5.1 实践观（考点 21~25）</h3>
+<h4>本质（必背，分析题考过）</h4>
+<p><b class="key">实践是人类能动地改造世界的社会性的物质活动。</b></p>
+<h4>三特征</h4>
+<p><b class="key">客观实在性、自觉能动性、社会历史性</b></p>
+<h4>三要素</h4>
+<p><b class="key">主体、客体、中介</b> —— "主体通过中介作用于客体，就是实践"</p>
+<h4>三关系</h4>
+<p><b class="key">实践关系（改造与被改造，最重要）、认识关系、价值关系</b></p>
+<h4>三类型</h4>
+<ol><li><b class="key">物质生产实践</b>（最重要，马克思最关注——"你得先活下来，再考虑别的事情"）</li><li>社会政治实践</li><li>科学文化实践</li></ol>
+<blockquote>老师反复强调：<b class="key">"书上都是三个特征、三个要素、三个关系、三个类型，每个东西你理解了就行，记住了、理解了就行，不要去背——又没有名词解释，你背它干什么。"</b></blockquote>
+<h3>5.2 认识观（考点 24~25）</h3>
+<h4>本质（必背，分析题考过）</h4>
+<p><b class="key">认识是主体在实践基础上对客体的能动反映。</b></p>
+<h4>两条路线</h4>
+<div class="table-wrap"><table><thead><tr><th></th><th>路线</th><th>含义</th><th>例子</th></tr></thead><tbody><tr><td>唯物</td><td><b class="key">反映论</b></td><td>先接触事物，才有意识</td><td>先摸到鼠标，才有"鼠标"这个概念</td></tr><tr><td>唯心</td><td><b class="key">先验论</b></td><td>生而知之 / 上帝启示</td><td>宿舍里的"恋爱大师"，自己没谈过恋爱却指导别人</td></tr></tbody></table></div>
+<h4>两个阶段</h4>
+<div class="table-wrap"><table><thead><tr><th></th><th>阶段</th><th>特点</th></tr></thead><tbody><tr><td>感性认识</td><td>初级阶段</td><td><b class="key">直接性</b></td></tr><tr><td>理性认识</td><td>高级阶段</td><td><b class="key">间接性</b></td></tr></tbody></table></div>
+<p>老师自嘲式举例：被外表和声音吸引 = 感性认识（肤浅）；听多了课、理解深了，发现"不光有一个有趣的皮囊，更重要的是有一个有趣的灵魂" = 理性认识。</p>
+<h4>两个因素</h4>
+<ul><li><b class="key">理性因素</b></li><li><b class="key">非理性因素</b>（最新教材只强调这个）：情感、意志<ul><li>例子：热血漫主角被打到奄奄一息，靠"亲情友情爱情"重新站起来——这就是非理性因素</li><li><b class="key">非理性有推动作用也有阻碍作用</b>（看问题要辩证）</li></ul></li></ul>
+<h4>两次飞跃</h4>
+<ol><li><b class="key">感性认识 → 理性认识</b>（第一次飞跃）</li><li><b class="key">理性认识 → 实践</b>（第二次飞跃，<b class="key">更重要</b>——认识世界是为了改造世界，认识要靠实践检验）</li></ol>
+<h4>实践决定认识</h4>
+<p><b class="key">实践是认识的来源、动力、目的、检验标准。</b></p>
+<blockquote>"实践、认识、再实践、再认识，循环往复以至无穷。"</blockquote>
+<h3>5.3 真理观（考点 26~29）</h3>
+<h4>本质</h4>
+<p><b class="key">真理是对客观事物及其规律的正确反映。</b></p>
+<h4>三个特性</h4>
+<ol><li><b class="key">客观性</b>（我们是唯物主义战士）</li><li><b class="key">一元性</b> —— "真相只有一个"（对特定事物的正确认识只有一个）</li><li><b class="key">绝对性和相对性</b> —— 例子："在实数域里 1+1=2" 绝对正确，但前面有"在实数域里"这个条件，所以是相对的</li></ol>
+<h4>标准</h4>
+<p><b class="key">实践是检验真理的唯一标准。</b></p>
+<h4>真理和谬误</h4>
+<p>既有区别又有联系：真理是正确的认识，谬误是歪曲的反映，<b class="key">相互依存、相互转化</b>。</p>
+<h3>5.4 价值观（考点 30~31）</h3>
+<h4>价值的本质</h4>
+<p><b class="key">价值 = 主体的需要 + 客体的特性（能满足需要）</b>，两者"一拍即合"才叫有价值。</p>
+<p>老师的例子：老二次元不需要小叶紫檀手串（"你送我这个我也不喜欢，对我毫无价值"），但送手办、送阿尼亚就非常喜欢。</p>
+<h4>价值的特性</h4>
+<ol><li><b class="key">主体性</b>（以主体为中心）</li><li><b class="key">客观性</b>（有没有这个需要、能不能满足，是客观的，不以人的意志为转移）</li><li><b class="key">多维性</b>（同一个东西，不同人需求不同）</li><li><b class="key">社会历史性</b>（随历史阶段和社会条件变化）</li></ol>
+<p><b class="key">多维性的经典例子（iPhone 折叠屏）</b>：你打电话真的需要两万、八万块的东西吗？小灵通也能打电话。买这种手机的人，价值<b class="key">一定不是手机本身</b>——是打开那一刻，在饭局上"唰"地展开、护在脸上接电话，让所有人都看见。<b class="key">"你以为苹果卖的是手机吗？它非常清楚自己卖的是情绪价值。"</b></p>
+<p><b class="key">社会历史性的例子</b>：过两年出了更新的手机，你拿今年这款出来，反而成了被嘲笑的对象。</p>
+<h4>价值评价</h4>
+<p><b class="key">"这是我们考试最喜欢考的部分，这两年天天考。"</b></p>
+<h3>5.5 认识世界和改造世界（考点 32~33）</h3>
+<ul><li>必然 VS 自由</li><li>守正 VS 创新</li><li>改造客观世界 VS 改造主观世界</li></ul>
+<p><b class="key">总结句：任何实践都是真理性和价值性的统一，即合规律性和合目的性的统一。</b></p>
+<hr>
+<h2>6. 第三章 · 人类社会及其发展规律</h2>
+<h3>6.0 章框架</h3>
+<pre class="code diagram"><code>第三章
+├─ 唯物史观 ················ 考点34~38  ★★★
+│   ├─ 社会存在
+│   └─ 社会意识
+├─ 社会历史发展的动力 ······ 考点39~41
+│   ├─ 根本动力 / 直接动力 / 重要动力 / 重要力量
+└─ 群众史观 ················ 考点42~44  ★★★
+    ├─ 人民群众
+    └─ 个人作用</code></pre>
+<h3>6.1 唯物史观（考点 34~38）</h3>
+<h4>考点分布</h4>
+<div class="table-wrap"><table><thead><tr><th>考点</th><th>内容</th></tr></thead><tbody><tr><td>考点 34</td><td>社会存在 / 社会意识</td></tr><tr><td>考点 35</td><td>生产力 / 生产关系</td></tr><tr><td>考点 36</td><td>经济基础 / 上层建筑</td></tr><tr><td>考点 37</td><td><b class="key">普遍交往和世界历史</b>（新增，还没考过，注意）</td></tr><tr><td>考点 38</td><td>社会形态的内涵更替 / 社会进步和人的发展 / 文明及其文明多样性（新增）</td></tr></tbody></table></div>
+<h4>总结构图（这张图最重要，逐层看）</h4>
+<pre class="code diagram"><code>社会存在（物质方面）
+├─ 自然地理环境
+├─ 人口因素
+└─ 物质生产方式 ──── 决定 ────→ 生产力 / 生产关系
+                                  │
+        ┌─────────────────────────┘
+        ↓ 决定
+   社会意识（精神方面）          ↑ 反作用
+├─ 社会心理
+└─ 社会意识形式
+    ├─ 意识形态 ──────── 观念上层建筑（同一个东西）
+    └─ 非意识形态</code></pre>
+<h4>社会存在 vs 社会意识</h4>
+<ul><li><b class="key">社会存在 = 社会生活的物质方面</b>：自然地理环境、人口因素、物质生产方式</li><li><b class="key">社会意识 = 社会生活的精神方面</b>：社会心理、社会意识形式</li><li><b class="key">社会存在决定社会意识，社会意识反作用于社会存在</b></li><li>地理环境和人口因素只能起<b class="key">加速或延缓</b>作用，<b class="key">物质生产方式起决定作用</b><ul><li>原话："人多人少不重要，只要生产力足够先进；自然环境好差不重要，生产方式的先进才是关键。"</li></ul></li></ul>
+<h4>生产力（三要素）</h4>
+<pre class="code diagram"><code>生产力
+├─ 劳动资料 ─┐
+├─ 劳动对象 ─┴→ 合称「生产资料」
+└─ 劳动者</code></pre>
+<p>"人拿着工具作用在一个对象上，这就是生产力。"水平差距：一个人一亩地用手刨 / 一百亩地用拖拉机 / 一千亩地用高科技。</p>
+<h4>生产关系（三方面）</h4>
+<ol><li><b class="key">生产资料所有制关系</b>（最重要——公有还是私有）</li><li>生产中人与人的关系（私有制 → 雇佣关系；公有制 → 同志，平等）</li><li>产品分配关系</li></ol>
+<p><b class="key">生产关系 = 经济基础</b>（"它还有一个名字叫经济基础"）</p>
+<h4>上层建筑</h4>
+<pre class="code diagram"><code>上层建筑
+├─ 政治上层建筑
+└─ 观念上层建筑（= 意识形态）</code></pre>
+<ul><li><b class="key">意识形态</b>：政治法律、哲学、道德、艺术、宗教等，<b class="key">成体系的、带阶级性</b></li><li><b class="key">非意识形态</b>：自然科学、语言学，<b class="key">没有阶级性</b></li></ul>
+<h4>两组"决定/反作用"</h4>
+<ul><li>生产力 <b class="key">决定</b> 生产关系，生产关系 <b class="key">反作用</b> 生产力</li><li>经济基础 <b class="key">决定</b> 上层建筑，上层建筑 <b class="key">反作用</b> 经济基础</li></ul>
+<h4>新增考点提醒（重点）</h4>
+<ul><li><b class="key">普遍交往和世界历史</b>（考点 37）—— 新增，还没考过</li><li><b class="key">社会进步和人的发展</b> —— 新增，还没考过</li><li><b class="key">社会形态的内涵更替</b>（考点 38）、<b class="key">文明及其文明多样性</b> —— 新增</li><li>老师特别说明："课本上有四个新增考点，<b class="key">这个考过了，这个还没考过</b>，要特别注意。没有什么花里胡哨的。"</li></ul>
+<h3>6.2 社会历史发展的动力（考点 39~41）</h3>
+<pre class="code diagram"><code>社会发展的动力系统
+├─ 根本动力 ─── 社会基本矛盾：生产力和生产关系、
+│                            经济基础和上层建筑的矛盾
+├─ 直接动力 ─── 阶级斗争（阶级社会发展）
+├─ 重要动力 ─── 社会革命
+│   ├─ 革命：推翻旧制度旧社会，建立新制度新社会（狭义，不考）
+│   └─ 改革：虽然不变更根本制度，但对体制机制进行深刻改造，
+│            并对社会进步有深远影响（广义）
+└─ 重要力量
+    ├─ 科学技术：推动经济和社会发展的强大杠杆
+    └─ 文化：广义的文化指人类的社会实践活动及其产物，
+              狭义的文化指人类的精神生产活动及其结果</code></pre>
+<p><b class="key">考情</b>：这一节"这不考、那也不考"，真正考的是<b class="key">根本动力</b>和<b class="key">重要力量（文化）</b>。老师提到"文化自信现在很流行"。</p>
+<h3>6.3 群众史观（考点 42~44）★★★</h3>
+<pre class="code diagram"><code>群众史观  VS  英雄史观
+     │
+     └─ 作用
+         ├─ 群众（人民群众）—— 创造历史
+         └─ 个人
+             ├─ 普通个人 —— 作用小些
+             └─ 历史人物 —— 作用大些
+                 ├─ 杰出人物 —— 推动历史前进的进步作用
+                 └─ 反动人物 —— 阻碍历史进步的反动作用</code></pre>
+<p><b class="key">核心一句话：人民群众创造历史，所以叫群众史观。</b></p>
+<blockquote>老师提醒：这一节"就是搞清楚一些概念，不难，就是烦"。看《小橙书》第 58 页。</blockquote>
+<hr>
+<h2>7. 老师给的做题技巧（散落在全片，集中列一遍）</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>技巧</th><th>说明</th></tr></thead><tbody><tr><td>1</td><td><b class="key">同义替换</b></td><td>辩证法 = 全面/联系/发展；形而上学 = 片面/孤立/静止。看到术语先翻译成大白话</td></tr><tr><td>2</td><td><b class="key">看表述定立场</b></td><td>"事物之间的联系是主观的" → 一看就是唯心主义，错</td></tr><tr><td>3</td><td><b class="key">"能动"只能给人</b></td><td>"自然界能动的""机器人能动的"必错（考过）</td></tr><tr><td>4</td><td><b class="key">AI 题按书上选</b></td><td>人工智能无法超越人类——"你认不认可不重要"</td></tr><tr><td>5</td><td><b class="key">新事物看历史维度</b></td><td>不符合历史发展方向的，再新也是旧事物</td></tr><tr><td>6</td><td><b class="key">新增考点优先</b></td><td>物质世界二重化、普遍交往和世界历史、社会进步和人的发展，还没出过题</td></tr><tr><td>7</td><td><b class="key">不考的地方别纠结</b></td><td>可知/不可知（17 年后没考过）、否定之否定（从没考过，只当干扰项）、辩证法五范畴（只考必然偶然）</td></tr><tr><td>8</td><td><b class="key">分析题有模板</b></td><td>矛盾分析题就是"既有区别又有联系 + 同一性 + 斗争性"，套公式能拿下</td></tr><tr><td>9</td><td><b class="key">选择题才是难点</b></td><td>"最难的永远是选择题"</td></tr></tbody></table></div>
+<hr>
+<h2>8. 复习方法：这张图怎么用</h2>
+<p>老师最后给的具体动作（重要，别只收藏不做）：</p>
+<ol><li><b class="key">先记框架</b>，不要一上来背细节。先能默出"三章 → 各章分几块 → 每块有哪些考点"。</li><li><b class="key">看图说话</b>：对着导图，不用一字不差，把大概意思说出来，说得出来就说明通了。</li><li><b class="key">手写一遍</b>：把标红标粗的部分，用自己的话在<b class="key">大白纸</b>上展开手写。原话——"现在的人考试最后还靠你写，不要借助电脑。你把东西存在手机上、存在电脑上，他再也不打开了。<b class="key">自己写的才是自己的。</b>"</li><li><b class="key">每天抄一句</b>："你花什么时间呢？今天写一句，明天写一句，我 90 多天写不完吗？没有遗憾了。"</li><li><b class="key">别要求完美</b>："没有一个人可以做到完美了才能去（考试）。就像打游戏新赛季，我不可能对新英雄了解得多透彻，先选先耍嘛。"</li></ol>
+<hr>
+<h2>9. 资料获取</h2>
+<p>视频里反复出现的一行字：<b class="key">在"老地方"回复关键词【马哲】，领取同款思维导图。</b></p>
+<p>（UP 主自己的渠道，视频没说具体是哪个平台，评论区也有学员在问。）</p>
+<hr>
+<h2>附：一页速查表</h2>
+<div class="table-wrap"><table><thead><tr><th>章节</th><th>板块</th><th>核心记忆点</th><th>考点</th></tr></thead><tbody><tr><td>一</td><td>哲学分类</td><td>何为第一性（唯物/唯心）+ 有无同一性（可知/不可知）；怎样存在（辩证法/形而上学）</td><td>5</td></tr><tr><td>一</td><td>唯物论</td><td>两观三原理；物质=客观实在；运动=一切变化；静止=相对；意识=人脑机能；能动只能给人</td><td>6~12</td></tr><tr><td>一</td><td>辩证法</td><td>二三五：普遍联系+变化发展 / 对立统一+量变质变+否定之否定 / 五范畴</td><td>13~20</td></tr><tr><td>二</td><td>实践观</td><td>本质必背：能动改造世界的社会性物质活动；三特征三要素三关系三类型</td><td>21~25</td></tr><tr><td>二</td><td>认识观</td><td>本质必背：实践基础上对客体的能动反映；反映论 vs 先验论；感性→理性→实践</td><td>24~25</td></tr><tr><td>二</td><td>真理观</td><td>正确反映；客观性/一元性/绝对相对；实践是唯一标准</td><td>26~29</td></tr><tr><td>二</td><td>价值观</td><td>主体需要 + 客体特性；主体性/客观性/多维性/社会历史性；价值评价最爱考</td><td>30~31</td></tr><tr><td>三</td><td>唯物史观</td><td>社会存在决定社会意识；生产力三要素；生产关系=经济基础；上层建筑=政治+观念</td><td>34~38</td></tr><tr><td>三</td><td>动力系统</td><td>根本=基本矛盾；直接=阶级斗争；重要动力=革命/改革；重要力量=科技/文化</td><td>39~41</td></tr><tr><td>三</td><td>群众史观</td><td>人民群众创造历史；普通个人 vs 历史人物（杰出/反动）</td><td>42~44</td></tr></tbody></table></div>
+  </article>
+  <footer class="foot">
+    <span>马哲思维导图 · 背诵卡 07</span>
+    <a href="index.html">返回总览</a>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var KEY_THEME='recite.theme', KEY_DONE='recite.done.marx';
+  var root=document.documentElement, doc=document.getElementById('doc');
+  var side=document.getElementById('side'), navbtn=document.getElementById('navbtn');
+
+  /* file:// 或隐私模式下 localStorage 可能直接抛异常，用内存兜底 */
+  var mem={};
+  var LS={
+    get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return k in mem?mem[k]:null; } },
+    set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){ mem[k]=v; } },
+    del:function(k){ try{ localStorage.removeItem(k); }catch(e){ delete mem[k]; } }
+  };
+
+  /* ---- 主题 ---- */
+  function setTheme(t){ root.dataset.theme=t; LS.set(KEY_THEME,t);
+    var b=document.querySelector('[data-act="theme"]'); if(b) b.textContent = t==='dark' ? '☀ 日间' : '◐ 夜间'; }
+  setTheme(LS.get(KEY_THEME)|| (window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+
+  /* ---- 分节包裹 ---- */
+  function levelOf(n){
+    if(n.nodeType!==1) return 0;
+    var m=/^H([2-4])$/.exec(n.tagName); return m?+m[1]:0;
+  }
+  var frag=document.createDocumentFragment(), stack=[], n=0;
+  var nodes=[].slice.call(doc.childNodes);
+  nodes.forEach(function(node){
+    var lv=levelOf(node);
+    if(lv){
+      while(stack.length && stack[stack.length-1].level>=lv) stack.pop();
+      var sec=document.createElement('section');
+      sec.className='sec lv'+lv; sec.id='s'+(++n);
+      var head=document.createElement('div'); head.className='sec-head';
+      head.appendChild(node);
+      if(lv===2){
+        var mk=document.createElement('button');
+        mk.className='mark'; mk.type='button'; mk.title='标记这一节已背';
+        mk.innerHTML='<span>✓</span>';
+        mk.addEventListener('click',function(e){ e.stopPropagation(); toggleDone(sec); });
+        head.appendChild(mk);
+      }
+      var body=document.createElement('div'); body.className='sec-body';
+      sec.appendChild(head); sec.appendChild(body);
+      (stack.length?stack[stack.length-1].body:frag).appendChild(sec);
+      stack.push({level:lv,body:body,el:sec});
+    } else {
+      (stack.length?stack[stack.length-1].body:frag).appendChild(node);
+    }
+  });
+  doc.innerHTML=''; doc.appendChild(frag);
+
+  var secs=[].slice.call(doc.querySelectorAll('section.sec'));
+
+  /* ---- 折叠 ---- */
+  secs.forEach(function(s){
+    var head=s.querySelector(':scope > .sec-head');
+    head.addEventListener('click',function(e){
+      if(e.target.closest('.mark')) return;
+      s.classList.toggle('collapsed');
+    });
+  });
+
+  /* ---- 目录 ---- */
+  var toc=document.getElementById('toc');
+  var items=[];
+  secs.forEach(function(s){
+    var h=s.querySelector(':scope > .sec-head > h2, :scope > .sec-head > h3, :scope > .sec-head > h4');
+    if(!h) return;
+    var lv=+h.tagName[1];
+    var a=document.createElement('a');
+    a.className='toc-i l'+lv; a.href='#'+s.id;
+    a.textContent=h.textContent;
+    a.dataset.id=s.id;
+    a.addEventListener('click',function(ev){
+      ev.preventDefault();
+      /* 展开自己 + 所有祖先，否则嵌套在折叠节里的标题滚不到 */
+      var p=s;
+      while(p && p!==doc){ if(p.classList && p.classList.contains('sec')) p.classList.remove('collapsed'); p=p.parentNode; }
+      s.scrollIntoView({behavior:'smooth',block:'start'});
+      try{ history.replaceState(null,'','#'+s.id); }catch(err){ /* file:// 下不允许改 URL，忽略 */ }
+      if(innerWidth<940) side.classList.remove('open');
+    });
+    toc.appendChild(a);
+    items.push({a:a, s:s, h:h});
+  });
+
+  /* ---- 已背进度 ---- */
+  var done={};
+  try{ done=JSON.parse(LS.get(KEY_DONE)||'{}'); }catch(e){ done={}; }
+  var lv2=secs.filter(function(s){ return s.classList.contains('lv2'); });
+  function paintProgress(){
+    var c=lv2.filter(function(s){ return s.classList.contains('done'); }).length;
+    var pct=lv2.length? c/lv2.length*100:0;
+    document.getElementById('progbar').style.width=pct+'%';
+    document.getElementById('progtxt').textContent='已背 '+c+' / '+lv2.length;
+  }
+  function toggleDone(sec){
+    var on=sec.classList.toggle('done');
+    done[sec.id]=on;
+    if(!on) delete done[sec.id];
+    LS.set(KEY_DONE,JSON.stringify(done));
+    paintProgress();
+  }
+  lv2.forEach(function(s){ if(done[s.id]) s.classList.add('done'); });
+  paintProgress();
+  document.getElementById('reset').addEventListener('click',function(){
+    lv2.forEach(function(s){ s.classList.remove('done'); });
+    done={}; LS.del(KEY_DONE); paintProgress();
+  });
+
+  /* ---- 按钮 ---- */
+  function toggle(act){
+    if(act==='theme'){ setTheme(root.dataset.theme==='dark'?'light':'dark'); return; }
+    var cls=act==='quiz'?'quiz':'outline';
+    var on=doc.classList.toggle(cls);
+    document.querySelector('[data-act="'+act+'"]').classList.toggle('on',on);
+  }
+  document.querySelectorAll('.chip').forEach(function(b){
+    b.addEventListener('click',function(){ toggle(b.dataset.act); });
+  });
+
+  /* ---- 挖空：点一下揭开 ---- */
+  doc.addEventListener('click',function(e){
+    if(!doc.classList.contains('quiz')) return;
+    var k=e.target.closest('.key'); if(k) k.classList.toggle('open');
+  });
+
+  /* ---- 快捷键 ---- */
+  document.addEventListener('keydown',function(e){
+    if(e.target.matches('input,textarea')) return;
+    var k=e.key.toLowerCase();
+    if(k==='t'){ toggle('theme'); }
+    else if(k==='q'){ toggle('quiz'); }
+    else if(k==='o'){ toggle('outline'); }
+    else if(k==='escape'){ side.classList.remove('open'); }
+  });
+
+  /* ---- 目录筛选 ---- */
+  document.getElementById('filter').addEventListener('input',function(e){
+    var q=e.target.value.trim().toLowerCase();
+    items.forEach(function(it){
+      it.a.style.display = !q || it.a.textContent.toLowerCase().indexOf(q)>-1 ? '' : 'none';
+    });
+  });
+
+  /* ---- 滚动进度 + 当前小节 ---- */
+  var readbar=document.getElementById('readbar');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    readbar.style.width=(max>0? h.scrollTop/max*100:0)+'%';
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  if('IntersectionObserver' in window){
+    var active=null;
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var id=en.target.id;
+        if(active) active.classList.remove('cur');
+        active=items.filter(function(it){ return it.s===en.target; })[0];
+        if(active){ active.a.classList.add('cur'); active.a.scrollIntoView({block:'nearest'}); }
+      });
+    },{rootMargin:'-88px 0px -72% 0px',threshold:0});
+    secs.forEach(function(s){ io.observe(s); });
+  }
+
+  /* ---- 表格：点表头遮住整列（背单词时遮英文/遮中文）---- */
+  [].slice.call(doc.querySelectorAll('table')).forEach(function(tb){
+    var ths=[].slice.call(tb.querySelectorAll('thead th'));
+    if(ths.length<2) return;
+    ths.forEach(function(th,ci){
+      th.classList.add('th-tap');
+      th.title='点一下遮住这一列，再点恢复';
+      th.addEventListener('click',function(){
+        var cells=[].slice.call(tb.querySelectorAll('tbody tr')).map(function(tr){ return tr.children[ci]; });
+        var on=!th.classList.contains('colhide');
+        th.classList.toggle('colhide',on);
+        cells.forEach(function(td){ if(td) td.classList.toggle('colhide',on); });
+      });
+    });
+  });
+
+  /* ---- 移动端 ---- */
+  navbtn.addEventListener('click',function(){ side.classList.toggle('open'); });
+  doc.addEventListener('click',function(){ if(innerWidth<940) side.classList.remove('open'); });
+
+  /* ---- 定位 hash ---- */
+  if(location.hash){
+    var t=document.querySelector(location.hash);
+    if(t) setTimeout(function(){ t.scrollIntoView({block:'start'}); },60);
+  }
+})();
+</script>
+</body>
+</html>

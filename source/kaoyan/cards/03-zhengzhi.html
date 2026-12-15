@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>空卡政治大题一张纸 · 背诵卡</title>
+<style>
+:root{
+  --paper:#f4efe4; --card:#fffdf6; --ink:#211e19; --ink2:#565046; --ink3:#8b8375;
+  --rule:#dbd2c0; --rule2:#eae3d3; --accent:#b23a2e; --accent2:#8d2b22;
+  --soft:rgba(178,58,46,.07); --gold:#a5822f;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",STSong,SimSun,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  --side:296px;
+}
+html[data-theme="dark"]{
+  --paper:#14130f; --card:#1c1a15; --ink:#eae2d2; --ink2:#b3aa99; --ink3:#7d7668;
+  --rule:#332f27; --rule2:#26231d; --accent:#e0685c; --accent2:#f08a7e;
+  --soft:rgba(224,104,92,.1); --gold:#cfa64a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--serif); font-size:16.5px; line-height:1.86;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 12% -8%, var(--soft), transparent 42%);
+  background-repeat:no-repeat;
+}
+::selection{background:var(--accent); color:#fff}
+
+.readbar{position:fixed; inset:0 0 auto 0; height:2px; background:transparent; z-index:60}
+.readbar i{display:block; height:100%; width:0; background:var(--accent); transition:width .08s linear}
+
+/* ---- 侧栏 ---- */
+.side{
+  position:fixed; inset:0 auto 0 0; width:var(--side); z-index:50;
+  background:var(--card); border-right:1px solid var(--rule);
+  display:flex; flex-direction:column; gap:14px; padding:26px 20px 18px;
+  overflow:hidden;
+}
+.side-head .kicker{font-family:var(--sans); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink3)}
+.kicker .num{color:var(--accent); font-weight:700}
+.side-title{font-size:22px; line-height:1.35; margin:8px 0 4px; font-weight:600; letter-spacing:.01em}
+.side-sub{font-family:var(--sans); font-size:12px; color:var(--ink3); letter-spacing:.04em}
+
+.ctrls{display:flex; flex-wrap:wrap; gap:6px}
+.chip{
+  font-family:var(--sans); font-size:12px; color:var(--ink2);
+  background:transparent; border:1px solid var(--rule); border-radius:2px;
+  padding:5px 9px; cursor:pointer; letter-spacing:.02em;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent)}
+.chip.on{background:var(--accent); border-color:var(--accent); color:#fff}
+
+.prog{display:flex; flex-direction:column; gap:6px}
+.prog-bar{height:3px; background:var(--rule2); overflow:hidden}
+.prog-bar i{display:block; height:100%; width:0; background:var(--accent); transition:width .3s ease}
+.prog-txt{display:flex; justify-content:space-between; align-items:center; font-family:var(--sans); font-size:11.5px; color:var(--ink3)}
+.reset{background:none; border:0; padding:0; color:var(--ink3); font-family:var(--sans); font-size:11.5px; cursor:pointer; text-decoration:underline dotted}
+.reset:hover{color:var(--accent)}
+
+.filter{
+  width:100%; font-family:var(--sans); font-size:12.5px; color:var(--ink);
+  background:transparent; border:1px solid var(--rule2); border-radius:2px;
+  padding:7px 9px; outline:none;
+}
+.filter:focus{border-color:var(--accent)}
+.filter::placeholder{color:var(--ink3)}
+
+.toc{flex:1; overflow-y:auto; margin:0 -6px; padding:0 6px; scrollbar-width:thin}
+.toc-i{
+  display:block; font-family:var(--sans); font-size:12.5px; line-height:1.5;
+  color:var(--ink2); text-decoration:none; padding:5px 8px; border-left:2px solid transparent;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.toc-i.l2{color:var(--ink); font-weight:600; margin-top:6px}
+.toc-i.l3{padding-left:20px; font-size:12px}
+.toc-i.l4{padding-left:32px; font-size:11.5px; color:var(--ink3)}
+.toc-i:hover{color:var(--accent); background:var(--soft)}
+.toc-i.cur{color:var(--accent); border-left-color:var(--accent); background:var(--soft)}
+
+.side-foot{font-family:var(--sans); font-size:11.5px; color:var(--ink3); display:flex; flex-direction:column; gap:4px; border-top:1px solid var(--rule2); padding-top:12px}
+.side-foot a{color:var(--ink2); text-decoration:none}
+.side-foot a:hover{color:var(--accent)}
+.hint{font-size:10.5px; letter-spacing:.03em}
+
+.navbtn{display:none; position:fixed; top:14px; left:14px; z-index:70; width:40px; height:40px;
+  border:1px solid var(--rule); background:var(--card); color:var(--ink); font-size:16px; border-radius:2px; cursor:pointer}
+
+/* ---- 正文 ---- */
+.wrap{margin-left:var(--side); padding:56px 40px 120px; max-width:860px}
+.hero{margin-bottom:44px}
+.hero .kicker{font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink3)}
+.hero h1{font-size:clamp(28px,4vw,40px); line-height:1.3; margin:12px 0 0; font-weight:600; letter-spacing:.005em}
+.hero-line{height:1px; background:linear-gradient(90deg,var(--accent),var(--rule) 45%,transparent); margin-top:26px}
+
+.doc{counter-reset:sec}
+.doc > p, .sec-body > p{margin:0 0 1.05em}
+
+h2,h3,h4{font-weight:600; line-height:1.45}
+.sec-head{cursor:pointer; position:relative; display:flex; align-items:flex-start; gap:10px}
+h2,h3,h4{scroll-margin-top:24px}
+.sec-head:hover .mark{opacity:1}
+h2{font-size:24px; margin:52px 0 18px; padding-top:16px; border-top:1px solid var(--rule); width:100%}
+h2::before{counter-increment:sec; content:"§ " counter(sec,decimal-leading-zero); display:block;
+  font-family:var(--sans); font-size:10.5px; letter-spacing:.2em; color:var(--accent); margin-bottom:8px}
+h3{font-size:18.5px; margin:34px 0 12px; color:var(--ink)}
+h3::before{content:"◆ "; color:var(--accent); font-size:.62em; vertical-align:.18em; margin-right:2px}
+h4{font-size:16px; margin:24px 0 8px; color:var(--ink2); font-family:var(--sans); letter-spacing:.02em}
+h4::before{content:"— "; color:var(--ink3)}
+
+.mark{
+  flex:0 0 auto; margin-left:auto; margin-top:6px; width:24px; height:24px; border-radius:50%;
+  border:1px solid var(--rule); background:transparent; color:transparent; cursor:pointer;
+  font-size:12px; line-height:1; opacity:0; transition:opacity .15s, border-color .15s, background .15s, color .15s;
+}
+.mark:hover{border-color:var(--accent)}
+.sec.done > .sec-head .mark{opacity:1; background:var(--accent); border-color:var(--accent); color:#fff}
+.sec.done > .sec-head h2{color:var(--ink2)}
+
+/* 只看标题：藏掉正文叶子节点，保留各级标题 */
+.outline .sec-body > p,
+.outline .sec-body > ul,
+.outline .sec-body > ol,
+.outline .sec-body > pre,
+.outline .sec-body > blockquote,
+.outline .sec-body > .table-wrap,
+.outline .sec-body > hr{display:none}
+
+.sec.collapsed > .sec-body{display:none}
+.sec.collapsed > .sec-head h2::after, .sec.collapsed > .sec-head h3::after{
+  content:" …"; color:var(--ink3); font-family:var(--sans); font-size:.7em}
+
+.key{font-weight:600; color:var(--ink);
+  background:linear-gradient(transparent 58%, var(--soft) 0, var(--soft) 92%, transparent 0);
+  padding:0 1px}
+.quiz .key{filter:blur(5px); cursor:pointer; opacity:.9; transition:filter .18s}
+.quiz .key.open{filter:none}
+
+code{font-family:var(--mono); font-size:.88em; background:var(--rule2); padding:.12em .34em; border-radius:2px; color:var(--accent2)}
+pre.code{
+  font-family:var(--mono); font-size:12.6px; line-height:1.62; letter-spacing:0;
+  background:var(--card); border:1px solid var(--rule2); border-left:2px solid var(--accent);
+  padding:16px 18px; margin:18px 0; overflow-x:auto; tab-size:2;
+  font-variant-ligatures:none; color:var(--ink);
+}
+pre.code code{background:none; padding:0; color:inherit; font-size:inherit; white-space:pre}
+
+blockquote{
+  margin:18px 0; padding:12px 18px; border-left:2px solid var(--accent);
+  background:var(--soft); color:var(--ink2); font-size:15.5px;
+}
+blockquote code{background:rgba(0,0,0,.05)}
+html[data-theme="dark"] blockquote code{background:rgba(255,255,255,.07)}
+
+ul,ol{margin:0 0 1.1em; padding-left:1.5em}
+li{margin:.28em 0}
+li > ul, li > ol{margin:.3em 0 .2em}
+ul li::marker{color:var(--accent)}
+ol li::marker{color:var(--ink3); font-family:var(--sans); font-size:.9em}
+
+hr{border:0; height:1px; background:var(--rule2); margin:34px 0}
+
+.table-wrap{margin:20px 0; overflow-x:auto; border:1px solid var(--rule2); background:var(--card)}
+table{border-collapse:collapse; width:100%; font-size:14.5px; font-family:var(--sans); line-height:1.7}
+th{background:var(--soft); color:var(--ink); font-weight:600; font-size:13px; letter-spacing:.03em;
+  text-align:left; padding:10px 12px; border-bottom:1px solid var(--rule); white-space:nowrap}
+td{padding:9px 12px; border-bottom:1px solid var(--rule2); vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--soft)}
+td:first-child{color:var(--ink); font-weight:500}
+td code{font-size:.9em}
+
+/* 点表头遮列：背单词用 */
+th.th-tap{cursor:pointer; user-select:none}
+th.th-tap::after{content:" ⌄"; color:var(--ink3); font-size:10px}
+th.colhide::after{content:" ⋯"}
+td.colhide{color:transparent!important; background:var(--soft); position:relative}
+td.colhide *{visibility:hidden}
+td.colhide::before{content:"•"; position:absolute; left:12px; top:9px; color:var(--ink3); visibility:visible}
+html[data-theme="dark"] td.colhide{background:var(--rule2)}
+
+.foot{margin-top:72px; padding-top:18px; border-top:1px solid var(--rule2);
+  font-family:var(--sans); font-size:12px; color:var(--ink3); display:flex; justify-content:space-between}
+.foot a{color:var(--ink2); text-decoration:none}
+.foot a:hover{color:var(--accent)}
+
+@media (max-width:940px){
+  .side{transform:translateX(-100%); transition:transform .25s ease; box-shadow:0 0 40px rgba(0,0,0,.18)}
+  .side.open{transform:none}
+  .navbtn{display:block}
+  .wrap{margin-left:0; padding:72px 20px 100px}
+  h2{font-size:21px}
+}
+@media print{
+  .side,.navbtn,.readbar,.mark,.ctrls,.filter,.prog{display:none!important}
+  .wrap{margin:0; padding:0; max-width:none}
+  body{background:#fff; color:#000; font-size:11pt}
+  pre.code{page-break-inside:avoid; font-size:9pt}
+  .table-wrap{page-break-inside:avoid}
+  .sec.collapsed > .sec-body{display:block}
+  /* 打印时无视「只看标题」与遮列，全部还原 */
+  .outline .sec-body > p, .outline .sec-body > ul, .outline .sec-body > ol,
+  .outline .sec-body > pre, .outline .sec-body > blockquote,
+  .outline .sec-body > .table-wrap, .outline .sec-body > hr{display:revert}
+  th.colhide::after{content:none}
+  td.colhide{color:inherit!important; background:none!important}
+  td.colhide *{visibility:visible}
+  td.colhide::before{content:none}
+  .quiz .key{filter:none}
+}
+</style>
+</head>
+<body>
+<div class="readbar"><i id="readbar"></i></div>
+
+<button class="navbtn" id="navbtn" aria-label="目录">☰</button>
+
+<aside class="side" id="side">
+  <div class="side-head">
+    <div class="kicker">背诵卡 <span class="num">03</span> / 7</div>
+    <div class="side-title">空卡政治大题一张纸</div>
+    <div class="side-sub">5 道大题 · 14 行口诀</div>
+  </div>
+
+  <div class="ctrls">
+    <button class="chip" data-act="theme" title="切换深浅色 (T)">◐ 夜间</button>
+    <button class="chip" data-act="quiz" title="遮住加粗关键词 (Q)">◑ 挖空</button>
+    <button class="chip" data-act="outline" title="只留标题，自测用 (O)">☰ 只看标题</button>
+  </div>
+
+  <div class="prog">
+    <div class="prog-bar"><i id="progbar"></i></div>
+    <div class="prog-txt"><span id="progtxt">已背 0 / 0</span><button class="reset" id="reset">重置</button></div>
+  </div>
+
+  <input class="filter" id="filter" type="search" placeholder="筛选小节…" autocomplete="off">
+
+  <nav class="toc" id="toc"></nav>
+
+  <div class="side-foot">
+    <a href="index.html">← 全部背诵卡</a>
+    <span class="hint">T 主题 · Q 挖空 · O 大纲</span>
+  </div>
+</aside>
+
+<main class="wrap">
+  <header class="hero">
+    <div class="kicker">政治 · 大题 · 背诵卡 <span class="num">03</span></div>
+    <h1>空卡「政治大题一张纸」背诵讲义</h1>
+    <div class="hero-line"></div>
+  </header>
+  <article class="doc" id="doc">
+<blockquote>来源：B站 @空卡空卡空空卡 《政治最后一张纸！背不完的人有救了！【期末｜空卡大题一张纸】》<br>视频 17m54s，播放 29.4 万。UP 主为马理论博士生，自称 400+ 分上岸。<br>本文件按画面原文整理（OCR 逐帧核对），并把老师口播的「哪句对哪题」的匹配规则补在每块后面。</blockquote>
+<h2>这张纸是什么、怎么用</h2>
+<ul><li>五道大题各一块模板，全部加起来「真的只有一张纸」，目标是<b class="key">写满、不空题</b>，不是押中题。</li><li>核心用法：<b class="key">先判块，再搬答案</b>。<ul><li>马原分不清原理没关系，只要判断出是「唯物辩证法 / 认识论 / 唯物史观」哪一块，就把那一整块搬上去，「反正多写起来不扣分」。</li><li>思修、新思想、史纲、当代同理：认出话题关键词 → 套对应模板 → 抄两句材料。</li></ul></li><li>老师反复强调的三件事：①模板是保底，不是高分；②肖四该背还得背（思修 1-1、2-1，史纲建议直接背肖四）；③这张纸的价值在「没背完也能写出东西」。</li></ul>
+<hr>
+<h2>一、马原大题（第 34 题）</h2>
+<p>判块只有三种：唯物辩证法 / 认识论 / 唯物史观。判出来就整块搬。                                   </p>
+<h3>1. 唯物辩证法（开头写「唯物辩证法认为，」）</h3>
+<p>① 世界具有物质统一性，物质具有第一性，要求一切从实际出发，实事求是。</p>
+<p>② 矛盾是普遍存在的，联系具有「多条扑克」——<b class="key">多样性、条件性、普遍性、客观性</b>。要培养辩证思维能力，用联系、发展、全面的观点看问题，把握矛盾的同一性和斗争性，在对立中把握同一，在同一中把握对立，推动事物向前发展。</p>
+<p>③ 坚持问题导向，把握矛盾的普遍性和特殊性，坚持共性与个性的统一，具体问题具体分析，抓住化解矛盾的着力点，做到两点论和重点论相统一，从而认清事物的本质和发展规律。</p>
+<p>④ 事物的发展是前进性与曲折性的统一，要坚持真理、修正错误，否定消极腐败因素，保留合理合适因素，以新事物战胜旧事物。</p>
+<p>⑤ 以战略思维立足全局、统筹兼顾，把握事物发展的现实与可能的关系；以系统思维能力全面系统地分析和处理问题。</p>
+<p>⑥ 自觉树立创新意识，敢于破旧立新，既尊重客观规律，又充分发挥主观能动性，把握物质对意识的决定作用，在偶然中实现必然。</p>
+<p>⑦ 自然界是人类社会存在的前提，人类改造自然界时必须尊重自然、顺应自然、保护自然，实现人与自然和谐共生。</p>
+<p><b class="key">怎么挑句（口播给的匹配规则）：</b></p>
+<ul><li>题目说「到处都有矛盾、矛盾可以相互转化、把不利变有利」→ 写 ②</li><li>题目说「矛盾在不同情况下不一样、要具体问题具体分析、因地制宜」→ 写 ③</li><li>分不清 ②③ 就两条都写</li><li>题目提到「发展」→ 加 ④</li><li>题目压了「战略思维 / 现实与可能 / 系统思维」→ 加 ⑤</li><li>题目提到「创新、破旧立新」→ 加 ⑥，并抄材料里怎么破旧、怎么创新</li><li>题目提到「自然界、人与自然」→ 加 ⑦</li></ul>
+<h3>2. 认识论（开头写「马克思主义认识论指出，」）</h3>
+<p>① 实践决定认识，认识反复无限，实践是认识的「来的简历」——<b class="key">来源、目的、检验标准、动力</b>（四个全写，别管考哪个）。</p>
+<p>真理是主客观相符合的认识，具有绝对性、相对性、客观性。我们要在实践中认识和发现真理，确保实践活动的合规律性和合目的性，实现真理尺度和价值尺度的统一。</p>
+<p>同时，坚持守正创新，将改造主观世界与客观世界相结合，努力实现理论创新和实践创新良性互动。</p>
+<blockquote>只要题目里出现「认识」「守正创新」「真理」这几个字眼，就把这一整段打上去。</blockquote>
+<h3>3. 唯物史观（开头写「马克思主义唯物史观指出，」）</h3>
+<p>① 人民群众作为历史主体，创造了历史、物质财富和精神财富，我们要坚持群众观点和群众路线，全心全意为人民服务。</p>
+<p>② 生产力是推动社会进步的最活跃的因素，社会主义的根本任务是解放和发展社会生产力；生产力和生产关系、经济基础和上层建筑都是相互适应的，要调整不适应的那方面。</p>
+<p>③ 科技如 ××（填题目里的技术名），虽作为先进生产力推动社会进步，但有双刃剑效应，因此需要合理的社会制度保障，以促进科技的正确运用，为人类健康服务。</p>
+<h3>4. 万能结尾（马原通用，最后一段）</h3>
+<p>要把二者统一起来，相辅相成，否则就会导致二者关系失衡。要坚持学习、运用马克思主义的世界观和方法论，即辩证唯物主义和历史唯物主义，这是我们认识世界和改造世界的强大思想武器。</p>
+<hr>
+<h2>二、思修大题（第 37 题）</h2>
+<p><b class="key">先背肖四思修 1-1（英雄题）和 2-1（伟大抗战精神题），这两个必背</b>；除这两题的关键句外，其余全部套下面的模板。</p>
+<h3>模板① 格局大了（为国家 / 社会 / 人生理想 / 人生追求）</h3>
+<p>爱国主义是民族精神的核心，是中华民族的民族心、民族魂；爱国是本分，也是职责。</p>
+<p>当前，我国正处于以中国式现代化全面推进强国建设、民族复兴伟业的关键时期。</p>
+<p>新时代中国青年要为（实现第二个百年目标，全面建成社会主义现代化强国，实现中华民族伟大复兴）目标而奋斗，把人生理想融入国家和民族的事业中，把人生的最高追求定作为国家和人民事业无私奉献，把自己小我融入祖国的大我、人民的大我之中，与历史同向、与祖国同行、与人民同在。</p>
+<blockquote>记忆图：左边「本分 / 职责」，中间「中国式现代化—强国建设—民族复兴—关键时期」，右边「青年—人生理想—国家民族事业」「自己小我—祖国大我—人民大我」「与历史同向 / 与祖国同行 / 与人民同在」。</blockquote>
+<h3>模板② 自己奋斗、理想信念（口诀「进开封」）</h3>
+<p>新时代中国青年要勇做走在时代前列的<b class="key">奋进者、开拓者、奉献者</b>（进、开、奉），坚定理想信念——</p>
+<p>增强对马克思主义、共产主义的<b class="key">信仰</b>（过去），对中国特色社会主义的<b class="key">信念</b>（现在），对中华民族伟大复兴的<b class="key">信心</b>（未来）；</p>
+<p>立志做<b class="key">有理想、敢担当、能吃苦、肯奋斗</b>的新时代好青年，用不断奋斗去创造未来的幸福，<b class="key">奋斗本身就是一种幸福</b>。</p>
+<blockquote>记忆口诀「李美吃粉很幸福」：理想、担当、吃苦、奋斗。</blockquote>
+<h3>模板③ 工作技能（就业相关）</h3>
+<p>热爱劳动、勤勉工作，顺应时代发展新要求，学习新知识、掌握新技能、练就真本领，努力成为善于干事创业的<b class="key">岗位能手、行家里手</b>。</p>
+<h3>三个补充点（问到就加）</h3>
+<ol><li><b class="key">公共生活</b>：公共生活需要公共秩序（网络空间也是公共生活，也需要秩序）。有序的公共生活是社会文明的重要标志，要遵纪守法。</li><li><b class="key">家庭家风</b>：家庭是社会的基本细胞，家风是社会风气的重要部分，良好家风对个人、社会都有影响。</li><li><b class="key">思想道德与法律</b>：思想道德为法律提供思想指引，法律为思想道德提供制度保障，都是调节人们思想行为的重要手段；其中法治是治国理政的基本方式，平等是社会主义法治的基本要求，要坚持法律面前人人平等。</li></ol>
+<h3>必背 1-1 英雄题（示范怎么套）</h3>
+<p>题目：如何理解「对青年而言，尊崇英烈、致敬英烈的过程，实际上也是一次精神层面的自我洗礼」？</p>
+<p>空卡点拨三步：①英雄 ②精神 ③题目的英烈精神会转化成动力；青年怎么做 → 套模板①。</p>
+<ul><li>崇尚英雄才会产生英雄，争做英雄才能英雄辈出；英雄辈出，党和人民事业就会兴旺发达。</li><li>国家强盛、民族复兴，需要物质文明的积累，更需要精神文明的升华。</li><li>传承红色基因、赓续红色血脉，讲好英烈故事、传承英烈精神，都是对世界观、人生观、价值观的洗礼，会转化成<b class="key">爱国情、强国志、报国行</b>的内生动力。</li><li>最后接模板①（格局大了）。</li></ul>
+<hr>
+<h2>三、新思想大题（第 35 题）</h2>
+<h3>万能改写句（开头用）</h3>
+<p>「××的必然要求 / 必然选择 / 重要（促进）力量 / 迫切需要 / 重要举措 / 途径 / 条件」。</p>
+<p>配套的固定对应：<b class="key">制度 → 重要保障；党 → 根本保证</b>。</p>
+<h3>背景句</h3>
+<p>进入新时代，我国发展到了一个新阶段，国内发展改革稳定面临不少深层次矛盾躲不开，风险挑战比以往更加严峻。</p>
+<h3>三个必记概念</h3>
+<ul><li><b class="key">新发展格局</b>：以国内大循环为主体、国内国际双循环相互促进。</li><li><b class="key">高质量发展</b>：是「十五五」时期我国经济社会发展的主题，是全面建设社会主义现代化国家的首要任务。</li><li><b class="key">新质生产力</b>：特点是创新，关键是质优，本质是先进生产力，核心标志是全要素生产率大幅提升。（口诀「心率提升」）</li></ul>
+<h3>通用意义（不管问什么都可打）</h3>
+<p>是党根据我国发展阶段、发展环境、条件变化作出的重大决策，是关系我国发展全局的重大战略任务。</p>
+<p>是有效满足人民日益增长的美好生活需要、破解发展不平衡不充分，满足新发展理念、实现高质量发展的需要，让发展成果惠及全体人民。</p>
+<p>是在世界百年变局加速演进中赢得战略主动、积极应对各类风险挑战的客观需要；是谱写「中国之治」新篇章的迫切需要。</p>
+<blockquote>帽子可替换：必然要求 / 必然选择 / 重要力量 / 迫切需要 / 重要举措，这些不是一对一绑定的；但「制度—重要保障」「党—根本保证」是绑定的。</blockquote>
+<h3>夸新时代成就</h3>
+<p>中国特色社会主义进入新时代，党统筹推进「五位一体」总体布局，把 ×× 建设摆在全局工作的重要位置，不断深化对 ×× 建设的规律性认识，提出 ××、一系列新思想新观点新论断，使中华民族伟大复兴进入不可逆转的历史进程。</p>
+<blockquote>「五位一体」= 经济、政治、文化、社会、生态。题目考哪个就把哪个填进 ××（考文化填文化、考经济填经济、考生态填生态），这套话特别好用。</blockquote>
+<h3>未来怎么做（口诀「党现代人」）</h3>
+<p>新时代新征程，我国社会生产力将不断跃升，人民生活水平将稳步提高，改革开放将进一步全面深化，潜力巨大，必须 ××：</p>
+<ol><li><b class="key">党</b>——坚持党的领导，坚定维护党中央权威和集中统一领导。</li><li><b class="key">现代</b>——继续坚定不移走中国式现代化的道路。</li><li><b class="key">人</b>——人民群众是 ××（改革、发展）的主体，历史的创造者，要坚持以人民为中心的发展思想，紧紧依靠人民。</li></ol>
+<blockquote>「人」这一条：题目问什么就填什么，考改革说改革、考发展说发展。</blockquote>
+<h3>经济相关补一句</h3>
+<p>处理好政府和市场的关系，坚持有效市场和有为政府相结合，依托国内大市场，促进需求和供给、消费和投资良性互动。</p>
+<blockquote>问到扩大内需、破解内卷式竞争、全国统一大市场、高水平经济体制，都可以打这一句。</blockquote>
+<h3>结尾（二选一）</h3>
+<ul><li>才能在奋斗中续写两大奇迹（经济快速发展和社会长期稳定）的新篇章，胜利实现第二个百年目标。</li><li>才能有效应对实现中华民族伟大复兴过程中可能发生的风险挑战，为党和国家兴旺发达、长治久安提供重要的思想 / 物质 / 制度保证。</li></ul>
+<blockquote>考制度 → 制度保证；考文化思想 → 思想保证；考高质量发展 → 物质保证。</blockquote>
+<hr>
+<h2>四、史纲大题（第 36 题）</h2>
+<blockquote>老师的建议：<b class="key">这部分直接背肖四</b>，配合空卡的图画带背（10 分钟），基本没有重复题目，一题一个点。下面是他给的「填充套话」，保证写满。</blockquote>
+<h3>套话第一段（事件定性）</h3>
+<p>××事件是中国共产党历史上的重要里程碑。它发生于 ×× 时期（四个时期：<b class="key">新民主主义革命时期、社会主义革命和建设时期、改革开放和社会主义现代化建设新时期、中国特色社会主义进入新时代</b>），正值（民族危亡时刻 / 发展关键期 / 重大挑战）。</p>
+<p>面对（××时期）的严峻考验，党基于对国情的深刻把握和对发展趋势的科学预见，作出了（××重大战略抉择），展现了党的领导的独特优势与中国道路的强大生命力。</p>
+<p>它的成功，大大增强了中华民族 / 党的力量，改变了中华民族挨打 / 落后的局面，实现了民族独立、人民解放 / 经济快速发展、社会长期稳定的两大奇迹。</p>
+<blockquote>对应关系：民族独立、人民解放 → 新中国成立；两大奇迹 → 社会主义建设时期（「就赚钱了嘛」）。</blockquote>
+<h3>套话第二段（党的领导）</h3>
+<p>历史和实践充分证明，党的领导是中国革命、建设和改革事业的根本政治保证。党的初心使命是为中国人民谋幸福，为中华民族谋复兴。</p>
+<p>党以卓越的政治领导力和正确的战略策略，始终紧紧依靠 ×× 和人民，用奋斗和牺牲取得了 ×× 的重大胜利，为（中国革命道路 / 社会主义建设道路 / 中国式现代化道路）的探索作出了重大历史贡献。</p>
+<blockquote>道路随时期换：打仗时期→中国革命道路；建设时期→社会主义建设道路；新时代→中国式现代化道路。</blockquote>
+<h3>套话第三段（领导核心与理论指导）</h3>
+<p>坚强的领导核心和科学的理论指导，是关乎党和国家前途命运、党和人民事业成败的根本性问题。</p>
+<p>在中国共产党团结带领人民共同奋斗的历程中，党更加坚强有力，中国人民的前进动力更加强大，焕发出更为强烈的历史主动精神，科学社会主义焕发出蓬勃生机。</p>
+<h3>结尾</h3>
+<p>今天，我们比历史上任何时候都更接近中华民族伟大复兴的目标，比历史上任何时期都更有信心、有能力实现这个目标。</p>
+<h3>必背 1-1 抗战题（示范）</h3>
+<p>题目：如何理解「中国人民抗日战争从一开始就具有拯救人类文明、保卫世界和平的重大意义」？</p>
+<p>空卡点拨四层：①日本是敌人 ②918 序幕、77 主战场、全民族起点 ③中国力量、缓冲时空 ④联合国际、东方智慧。</p>
+<ol><li>日本法西斯侵略者既是中国人民的敌人，也是世界人民的敌人。</li><li>1931 年九一八事变，揭开了世界反法西斯战争的序幕；1937 年七七事变，开辟了世界反法西斯战争的东方主战场，这是中国全民族抗战的起点。</li><li>中国抵抗了日军的最主要力量，成为彻底消灭日本法西斯的决定性力量，为欧洲和太平洋战场提供了缓冲时间和空间。</li><li>中国参与创建联合国和建立战后国际新秩序，为巩固战争胜利成果注入了东方智慧。</li><li>总结：世界反法西斯战争是一个整体。</li></ol>
+<hr>
+<h2>五、当代大题（第 38 题）</h2>
+<h3>背景</h3>
+<p>当前世界百年未有之大变局加速演进，多边主义、国际法、联合国权威面临挑战，保护主义、单边主义抬头，全球进入新的动荡变革期。</p>
+<h3>夸夸句（两个版本）</h3>
+<ul><li><b class="key">通用版</b>（分不清是不是中国提的，就用这个）：××顺应了历史发展潮流、凝聚了各国人民求和平、谋发展的共识，是应对全球挑战、实现共同发展的必然选择。</li><li><b class="key">中国提出专用版</b>：××为变乱交织的世界注入了稳定性和确定性，为世界提供中国方案和中国智慧，充分彰显了中国为人类谋进步、为世界谋大同的负责任大国担当。（「两为担当」）</li></ul>
+<h3>中国怎么做：「1 原则、2 全球、2 国际、2 人类、3 经济」</h3>
+<p><b class="key">1 原则</b><br>坚持走和平发展道路，是新时代中国外交的基本原则。<br>① 中国是世界和平的建设者、全球发展的贡献者、国际秩序的维护者。（「建宫闲」）</p>
+<p><b class="key">2 全球</b>（四大全球倡议；若题目没提四大倡议，把每点第一句删掉，直接说后面中国做的事）<br>② 全球发展倡议：致力于做大发展蛋糕，始终倡导合作共赢，推动高质量共建「一带一路」。<br>③ 全球安全倡议：坚持共同、综合、合作、可持续的安全观（「共同去看综合科」），引领各方走对话而不对抗、结伴而不结盟、共赢而非零和的新型安全之路。<br>④ 全球文明倡议：坚持平等、互鉴、对话、包容的文明观（「等剑化融」），推动以文明交流超越文明隔阂、以文明互鉴超越文明冲突、以文明共存超越文明优越。<br>⑤ 全球治理倡议：坚持共商共建共享的全球治理观（「三全」），着眼推动构建更加公正合理的全球治理体系，为世界和平发展夯实治理根基。</p>
+<p><b class="key">2 国际</b><br>⑥ 中国坚定站在历史正确一边，坚持并践行真正的多边主义，维护以联合国为核心的国际体系、以国际法为基础的国际秩序。<br>⑦ 构建合作共赢、相互尊重、公平公正的新型国际关系。（「赢相公」）</p>
+<p><b class="key">2 人类</b><br>⑧ 以和平、发展、公平、正义、民主、自由的全人类共同价值为价值追求。（「和公民」）<br>⑨ 推动共建普遍安全、持久和平、开放包容、共同繁荣、清洁美丽的人类命运共同体，朝着构建的崇高目标努力。（「使和包公美」）</p>
+<p><b class="key">3 经济</b>（老师标注「可不背」，但背下来能当素材）<br>① 维护多边贸易体制：中国坚定支持以世界贸易组织为核心的多边贸易体系，坚决反对贸易保护主义或贸易战。<br>② 维护全球产业链供应链稳定：中国坚持「拉手」而不是「松手」、「延链」而不是「断链」，积极寻找更多利益契合点。<br>③ 维护开放合作的国际环境：中国致力于建设更高水平开放型经济新体制，以实际行动向世界分享中国市场机遇。</p>
+<hr>
+<h2>六、口诀速查表（考前 5 分钟扫这一张）</h2>
+<div class="table-wrap"><table><thead><tr><th>口诀</th><th>对应内容</th><th>属于</th></tr></thead><tbody><tr><td>多条扑克</td><td>联系的四性：多样性、条件性、普遍性、客观性</td><td>马原·辩证法</td></tr><tr><td>来的简历</td><td>实践是认识的来源、目的、检验标准、动力</td><td>马原·认识论</td></tr><tr><td>进开封</td><td>奋进者、开拓者、奉献者</td><td>思修·模板②</td></tr><tr><td>李美吃粉很幸福</td><td>有理想、敢担当、能吃苦、肯奋斗；奋斗本身是幸福</td><td>思修·模板②</td></tr><tr><td>心率提升</td><td>新质生产力核心标志是全要素生产率大幅提升</td><td>新思想·概念</td></tr><tr><td>党现代人</td><td>党的领导 / 中国式现代化道路 / 人民群众是主体</td><td>新思想·怎么做</td></tr><tr><td>建宫闲</td><td>世界和平的建设者、全球发展的贡献者、国际秩序的维护者</td><td>当代·1 原则</td></tr><tr><td>共同去看综合科</td><td>共同、综合、合作、可持续的安全观</td><td>当代·全球安全倡议</td></tr><tr><td>等剑化融</td><td>平等、互鉴、对话、包容的文明观</td><td>当代·全球文明倡议</td></tr><tr><td>三全</td><td>共商共建共享的全球治理观</td><td>当代·全球治理倡议</td></tr><tr><td>赢相公</td><td>合作共赢、相互尊重、公平公正的新型国际关系</td><td>当代·2 国际</td></tr><tr><td>和公民</td><td>和平、发展、公平、正义、民主、自由的全人类共同价值</td><td>当代·2 人类</td></tr><tr><td>使和包公美</td><td>普遍安全、持久和平、开放包容、共同繁荣、清洁美丽的人类命运共同体</td><td>当代·2 人类</td></tr><tr><td>制度—保障 / 党—根本保证</td><td>固定搭配，别乱换</td><td>新思想·改写句</td></tr></tbody></table></div>
+<h2>七、使用顺序建议</h2>
+<ol><li>先记五块<b class="key">判块关键词</b>（马原三块、思修三类话题、新思想「必然要求/五位一体/党现代人」、史纲四时期、当代「1-2-2-2-3」）。</li><li>再背每块的<b class="key">开头句和结尾句</b>（阅卷最先看到、最容易给分）。</li><li>中间条文只背「数字 + 关键词」，考场上展开抄材料。</li><li>思修 1-1 英雄、2-1 抗战精神，史纲肖四——这三处是老师点名「必须背」的，其余靠模板。</li></ol>
+  </article>
+  <footer class="foot">
+    <span>空卡政治大题一张纸 · 背诵卡 03</span>
+    <a href="index.html">返回总览</a>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var KEY_THEME='recite.theme', KEY_DONE='recite.done.zhengzhi';
+  var root=document.documentElement, doc=document.getElementById('doc');
+  var side=document.getElementById('side'), navbtn=document.getElementById('navbtn');
+
+  /* file:// 或隐私模式下 localStorage 可能直接抛异常，用内存兜底 */
+  var mem={};
+  var LS={
+    get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return k in mem?mem[k]:null; } },
+    set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){ mem[k]=v; } },
+    del:function(k){ try{ localStorage.removeItem(k); }catch(e){ delete mem[k]; } }
+  };
+
+  /* ---- 主题 ---- */
+  function setTheme(t){ root.dataset.theme=t; LS.set(KEY_THEME,t);
+    var b=document.querySelector('[data-act="theme"]'); if(b) b.textContent = t==='dark' ? '☀ 日间' : '◐ 夜间'; }
+  setTheme(LS.get(KEY_THEME)|| (window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+
+  /* ---- 分节包裹 ---- */
+  function levelOf(n){
+    if(n.nodeType!==1) return 0;
+    var m=/^H([2-4])$/.exec(n.tagName); return m?+m[1]:0;
+  }
+  var frag=document.createDocumentFragment(), stack=[], n=0;
+  var nodes=[].slice.call(doc.childNodes);
+  nodes.forEach(function(node){
+    var lv=levelOf(node);
+    if(lv){
+      while(stack.length && stack[stack.length-1].level>=lv) stack.pop();
+      var sec=document.createElement('section');
+      sec.className='sec lv'+lv; sec.id='s'+(++n);
+      var head=document.createElement('div'); head.className='sec-head';
+      head.appendChild(node);
+      if(lv===2){
+        var mk=document.createElement('button');
+        mk.className='mark'; mk.type='button'; mk.title='标记这一节已背';
+        mk.innerHTML='<span>✓</span>';
+        mk.addEventListener('click',function(e){ e.stopPropagation(); toggleDone(sec); });
+        head.appendChild(mk);
+      }
+      var body=document.createElement('div'); body.className='sec-body';
+      sec.appendChild(head); sec.appendChild(body);
+      (stack.length?stack[stack.length-1].body:frag).appendChild(sec);
+      stack.push({level:lv,body:body,el:sec});
+    } else {
+      (stack.length?stack[stack.length-1].body:frag).appendChild(node);
+    }
+  });
+  doc.innerHTML=''; doc.appendChild(frag);
+
+  var secs=[].slice.call(doc.querySelectorAll('section.sec'));
+
+  /* ---- 折叠 ---- */
+  secs.forEach(function(s){
+    var head=s.querySelector(':scope > .sec-head');
+    head.addEventListener('click',function(e){
+      if(e.target.closest('.mark')) return;
+      s.classList.toggle('collapsed');
+    });
+  });
+
+  /* ---- 目录 ---- */
+  var toc=document.getElementById('toc');
+  var items=[];
+  secs.forEach(function(s){
+    var h=s.querySelector(':scope > .sec-head > h2, :scope > .sec-head > h3, :scope > .sec-head > h4');
+    if(!h) return;
+    var lv=+h.tagName[1];
+    var a=document.createElement('a');
+    a.className='toc-i l'+lv; a.href='#'+s.id;
+    a.textContent=h.textContent;
+    a.dataset.id=s.id;
+    a.addEventListener('click',function(ev){
+      ev.preventDefault();
+      /* 展开自己 + 所有祖先，否则嵌套在折叠节里的标题滚不到 */
+      var p=s;
+      while(p && p!==doc){ if(p.classList && p.classList.contains('sec')) p.classList.remove('collapsed'); p=p.parentNode; }
+      s.scrollIntoView({behavior:'smooth',block:'start'});
+      try{ history.replaceState(null,'','#'+s.id); }catch(err){ /* file:// 下不允许改 URL，忽略 */ }
+      if(innerWidth<940) side.classList.remove('open');
+    });
+    toc.appendChild(a);
+    items.push({a:a, s:s, h:h});
+  });
+
+  /* ---- 已背进度 ---- */
+  var done={};
+  try{ done=JSON.parse(LS.get(KEY_DONE)||'{}'); }catch(e){ done={}; }
+  var lv2=secs.filter(function(s){ return s.classList.contains('lv2'); });
+  function paintProgress(){
+    var c=lv2.filter(function(s){ return s.classList.contains('done'); }).length;
+    var pct=lv2.length? c/lv2.length*100:0;
+    document.getElementById('progbar').style.width=pct+'%';
+    document.getElementById('progtxt').textContent='已背 '+c+' / '+lv2.length;
+  }
+  function toggleDone(sec){
+    var on=sec.classList.toggle('done');
+    done[sec.id]=on;
+    if(!on) delete done[sec.id];
+    LS.set(KEY_DONE,JSON.stringify(done));
+    paintProgress();
+  }
+  lv2.forEach(function(s){ if(done[s.id]) s.classList.add('done'); });
+  paintProgress();
+  document.getElementById('reset').addEventListener('click',function(){
+    lv2.forEach(function(s){ s.classList.remove('done'); });
+    done={}; LS.del(KEY_DONE); paintProgress();
+  });
+
+  /* ---- 按钮 ---- */
+  function toggle(act){
+    if(act==='theme'){ setTheme(root.dataset.theme==='dark'?'light':'dark'); return; }
+    var cls=act==='quiz'?'quiz':'outline';
+    var on=doc.classList.toggle(cls);
+    document.querySelector('[data-act="'+act+'"]').classList.toggle('on',on);
+  }
+  document.querySelectorAll('.chip').forEach(function(b){
+    b.addEventListener('click',function(){ toggle(b.dataset.act); });
+  });
+
+  /* ---- 挖空：点一下揭开 ---- */
+  doc.addEventListener('click',function(e){
+    if(!doc.classList.contains('quiz')) return;
+    var k=e.target.closest('.key'); if(k) k.classList.toggle('open');
+  });
+
+  /* ---- 快捷键 ---- */
+  document.addEventListener('keydown',function(e){
+    if(e.target.matches('input,textarea')) return;
+    var k=e.key.toLowerCase();
+    if(k==='t'){ toggle('theme'); }
+    else if(k==='q'){ toggle('quiz'); }
+    else if(k==='o'){ toggle('outline'); }
+    else if(k==='escape'){ side.classList.remove('open'); }
+  });
+
+  /* ---- 目录筛选 ---- */
+  document.getElementById('filter').addEventListener('input',function(e){
+    var q=e.target.value.trim().toLowerCase();
+    items.forEach(function(it){
+      it.a.style.display = !q || it.a.textContent.toLowerCase().indexOf(q)>-1 ? '' : 'none';
+    });
+  });
+
+  /* ---- 滚动进度 + 当前小节 ---- */
+  var readbar=document.getElementById('readbar');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    readbar.style.width=(max>0? h.scrollTop/max*100:0)+'%';
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  if('IntersectionObserver' in window){
+    var active=null;
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var id=en.target.id;
+        if(active) active.classList.remove('cur');
+        active=items.filter(function(it){ return it.s===en.target; })[0];
+        if(active){ active.a.classList.add('cur'); active.a.scrollIntoView({block:'nearest'}); }
+      });
+    },{rootMargin:'-88px 0px -72% 0px',threshold:0});
+    secs.forEach(function(s){ io.observe(s); });
+  }
+
+  /* ---- 表格：点表头遮住整列（背单词时遮英文/遮中文）---- */
+  [].slice.call(doc.querySelectorAll('table')).forEach(function(tb){
+    var ths=[].slice.call(tb.querySelectorAll('thead th'));
+    if(ths.length<2) return;
+    ths.forEach(function(th,ci){
+      th.classList.add('th-tap');
+      th.title='点一下遮住这一列，再点恢复';
+      th.addEventListener('click',function(){
+        var cells=[].slice.call(tb.querySelectorAll('tbody tr')).map(function(tr){ return tr.children[ci]; });
+        var on=!th.classList.contains('colhide');
+        th.classList.toggle('colhide',on);
+        cells.forEach(function(td){ if(td) td.classList.toggle('colhide',on); });
+      });
+    });
+  });
+
+  /* ---- 移动端 ---- */
+  navbtn.addEventListener('click',function(){ side.classList.toggle('open'); });
+  doc.addEventListener('click',function(){ if(innerWidth<940) side.classList.remove('open'); });
+
+  /* ---- 定位 hash ---- */
+  if(location.hash){
+    var t=document.querySelector(location.hash);
+    if(t) setTimeout(function(){ t.scrollIntoView({block:'start'}); },60);
+  }
+})();
+</script>
+</body>
+</html>

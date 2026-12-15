@@ -86,6 +86,7 @@ category_dir: articles/categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
+  - "kaoyan/**"
 
 # 类别 & 标签
 default_category: uncategorized
